@@ -10,6 +10,8 @@ import {
   istDate,
   monthOf,
   paydayAmount,
+  PERSONAS,
+  stepFor,
 } from "../shared/money.js";
 import { addDays, diffDays, weekStart } from "../shared/dates.js";
 import { cardStatus, dueDateFor, isValidDay, minimumDueTrap, oneMonthCarryCost } from "../shared/cards.js";
@@ -38,7 +40,12 @@ export class ApiError extends Error {
 const bad = (message, field) => new ApiError(400, message, field);
 const notFound = (what = "Not found") => new ApiError(404, what);
 
+const WORRIES = new Set(["", "small-spends", "card-debt", "no-cushion", "idle-money", "irregular-income"]);
+
 export const DEFAULT_SETTINGS = {
+  roundupMode: "smart",
+  persona: "professional",
+  worry: "",
   roundupStep: 10,
   multiplier: 1,
   roundupOnCard: true,
@@ -109,6 +116,18 @@ export function createService(db, { now = Date.now, random = () => randomInt(0, 
     if ("roundupStep" in patch) {
       if (!ROUNDUP_STEPS.includes(patch.roundupStep)) throw bad("Choose ₹10, ₹50 or ₹100", "roundupStep");
       next.roundupStep = patch.roundupStep;
+    }
+    if ("roundupMode" in patch) {
+      if (!["smart", "fixed"].includes(patch.roundupMode)) throw bad("Choose smart or fixed round-ups", "roundupMode");
+      next.roundupMode = patch.roundupMode;
+    }
+    if ("persona" in patch) {
+      if (!(patch.persona in PERSONAS)) throw bad("Choose who you are", "persona");
+      next.persona = patch.persona;
+    }
+    if ("worry" in patch) {
+      if (!WORRIES.has(patch.worry)) throw bad("Choose a money worry", "worry");
+      next.worry = patch.worry;
     }
     if ("multiplier" in patch) {
       if (!MULTIPLIERS.includes(patch.multiplier)) throw bad("Choose a multiplier", "multiplier");
@@ -493,7 +512,7 @@ export function createService(db, { now = Date.now, random = () => randomInt(0, 
       if (roundupEligible) {
         const month = monthOf(p.date);
         const r = cappedRoundUp(p.amount, {
-          step: s.roundupStep,
+          step: stepFor(p.amount, s),
           multiplier: s.multiplier,
           monthlyCap: s.monthlyCap,
           usedThisMonth: roundupUsed(userId, month),
@@ -572,7 +591,7 @@ export function createService(db, { now = Date.now, random = () => randomInt(0, 
         if (roundups && diffDays(today(), date) <= 31) {
           const id = Number(r.lastInsertRowid);
           const ru = cappedRoundUp(amount, {
-            step: s.roundupStep,
+            step: stepFor(amount, s),
             multiplier: s.multiplier,
             monthlyCap: s.monthlyCap,
             usedThisMonth: roundupUsed(userId, monthOf(date)),

@@ -47,8 +47,56 @@ export function paiseToRupeeString(paise) {
   return frac ? `${whole}.${String(frac).padStart(2, "0")}` : String(whole);
 }
 
-export const ROUNDUP_STEPS = [10, 50, 100];
+export const ROUNDUP_STEPS = [10, 50, 100, 500, 1000];
 export const MULTIPLIERS = [1, 2, 3, 5];
+
+/**
+ * Smart round-ups scale with both the person and the payment. A flat ₹10,000 step would turn a
+ * ₹350 coffee into a ₹9,650 "round-up" and get switched off; banding keeps every round-up
+ * meaningful but proportionate. Bands: [below this many rupees, round to the next ₹step].
+ */
+export const PERSONAS = {
+  student: {
+    label: "Student",
+    blurb: "Pocket money, stipend or part-time income",
+    bands: [[500, 10], [Infinity, 100]],
+    monthlyCap: 1000_00,
+    paydayPercent: 5,
+    multiplier: 1,
+  },
+  professional: {
+    label: "Working professional",
+    blurb: "Monthly salary",
+    bands: [[500, 10], [5000, 100], [Infinity, 500]],
+    monthlyCap: 5000_00,
+    paydayPercent: 10,
+    multiplier: 1,
+  },
+  business: {
+    label: "Business owner / self-employed",
+    blurb: "Income that varies month to month",
+    bands: [[1000, 100], [10_000, 500], [Infinity, 1000]],
+    monthlyCap: 25_000_00,
+    paydayPercent: 15,
+    multiplier: 1,
+  },
+  hni: {
+    label: "High net worth",
+    blurb: "Large, frequent spends and investable surplus",
+    bands: [[1000, 100], [10_000, 1000], [Infinity, 10_000]],
+    monthlyCap: 1_00_000_00,
+    paydayPercent: 20,
+    multiplier: 1,
+  },
+};
+
+/** Rupee step used for one payment under the user's round-up settings. */
+export function stepFor(amount, settings) {
+  if (settings.roundupMode !== "smart") return settings.roundupStep;
+  const persona = PERSONAS[settings.persona] ?? PERSONAS.professional;
+  const rupees = amount / 100;
+  return persona.bands.find(([below]) => rupees < below)[1];
+}
 
 /**
  * Round-up to the next multiple of `step` rupees, times `multiplier`.

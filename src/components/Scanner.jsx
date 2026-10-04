@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import jsQR from "jsqr";
 import { Camera, ImageUp } from "lucide-react";
 import { parseUpiQr } from "../../shared/upi.js";
 
 const MAX_SIDE = 1280;
+
+// jsQR (~250 KB) loads only when someone opens the scanner.
+let jsQR = null;
+const loadDecoder = async () => (jsQR ??= (await import("jsqr")).default);
 
 function decodeFrom(source, w, h) {
   const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
@@ -54,6 +57,7 @@ export function Scanner({ onScan }) {
     }
     setState("starting");
     try {
+      await loadDecoder();
       const s = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
         audio: false,
@@ -99,10 +103,15 @@ export function Scanner({ onScan }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const fromFile = (file) => {
+  const fromFile = async (file) => {
     if (!file) return;
     setError("");
     if (file.size > 12_000_000) return setError("That image is too large. Use one under 12 MB.");
+    try {
+      await loadDecoder();
+    } catch {
+      return setError("Couldn't load the scanner. Check your connection and try again.");
+    }
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {

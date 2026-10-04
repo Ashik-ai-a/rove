@@ -22,7 +22,7 @@ const MAP = {
   "👑": "crown", "🪙": "coin", "🌍": "globe-showing-asia-australia", "🏡": "house-with-garden",
   "🐶": "dog-face", "💼": "briefcase", "🩺": "stethoscope", "🎮": "video-game", "⚽": "soccer-ball",
   "🧘": "person-in-lotus-position", "🪔": "diya-lamp", "🕌": "mosque", "🛕": "hindu-temple", "🎂": "birthday-cake",
-  "🔒": "locked", "🧭": "compass", "⭐": "star", "🌙": "crescent-moon", "☕": "hot-beverage", "🎟": "admission-tickets",
+  "🔒": "locked", "🌊": "water-wave", "👉": "backhand-index-pointing-right", "🧭": "compass", "⭐": "star", "🌙": "crescent-moon", "☕": "hot-beverage", "🎟": "admission-tickets",
   "🛡": "shield", "❄": "snowflake", "🗂": "card-index-dividers", "🏔": "snow-capped-mountain", "↩": "right-arrow-curving-left",
   "🛍": "shopping-bags", "🏖": "beach-with-umbrella", "🏍": "motorcycle", "✈": "airplane",
 };

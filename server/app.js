@@ -2,6 +2,7 @@ import http from "node:http";
 import path from "node:path";
 import { lstat, open, realpath } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
 import { openDb } from "./db.js";
 import { ApiError, createService } from "./service.js";
 import { COOKIE, createAuth } from "./auth.js";
@@ -106,13 +107,18 @@ async function serveStatic(req, res, staticDir, rawPath) {
     if (!stat.isFile()) return false;
     const immutable = pathname.startsWith("/assets/");
     const emoji = pathname.startsWith("/emoji/");
+    const gzip =
+      stat.size > 1024 &&
+      /\bgzip\b/.test(req.headers["accept-encoding"] ?? "") &&
+      /^(text\/|application\/(json|manifest)|image\/svg)/.test(type);
     res.writeHead(200, {
       "Content-Type": type,
-      "Content-Length": stat.size,
+      ...(gzip ? { "Content-Encoding": "gzip", Vary: "Accept-Encoding" } : { "Content-Length": stat.size }),
       "Cache-Control": immutable ? "public, max-age=31536000, immutable" : emoji ? "public, max-age=604800" : "no-cache",
       ...(type.startsWith("text/html") ? { "Content-Security-Policy": CSP } : {}),
     });
     if (req.method === "HEAD") res.end();
+    else if (gzip) await pipeline(file.createReadStream({ autoClose: false }), createGzip(), res);
     else await pipeline(file.createReadStream({ autoClose: false }), res);
     return true;
   } catch (error) {

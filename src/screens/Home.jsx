@@ -160,6 +160,8 @@ export function Home({ data, open, setTab }) {
         </section>
       )}
 
+      <NextStep data={data} open={open} setTab={setTab} />
+
       {dueItems.length > 0 && (
         <section className="stack">
           <div className="section-head">
@@ -283,6 +285,46 @@ export function Home({ data, open, setTab }) {
         )}
       </section>
     </div>
+  );
+}
+
+/** One concrete action tied to the worry the user named at sign-up. */
+function NextStep({ data, open, setTab }) {
+  const { settings, cards, goals, pot, payments } = data;
+  let step = null;
+  const emergency = goals.find((g) => g.kind === "emergency");
+  switch (settings.worry) {
+    case "card-debt":
+      if (!cards.length) step = ["💳", "Put your credit card under Card Shield", "See exactly what to keep aside so you pay in full and never pay interest.", () => open("card")];
+      else if (cards.some((c) => !c.statement_date)) step = ["🧾", "Add your latest card statement", "20 seconds a month keeps your due date and full-payment amount exact.", () => setTab("cards")];
+      break;
+    case "no-cushion":
+      if (emergency && emergency.balance < emergency.target && pot.unswept >= 100)
+        step = ["🛟", `Move ${money(pot.unswept)} into your emergency fund`, `It's ${Math.round((emergency.balance / emergency.target) * 100)}% of the way there.`, () => open("sweep")];
+      break;
+    case "idle-money":
+      step = ["📈", "See what your savings could earn", "Compare real returns of low-cost index and liquid funds.", () => open("fund", { query: "nifty 50 index fund direct growth" })];
+      break;
+    case "irregular-income":
+      if (!pot.paydayDone) step = ["🌊", "Income came in? Set some aside first", `Your plan: ${settings.paydayPercent}% of each inflow, before spending starts.`, () => open("boost")];
+      break;
+    case "small-spends":
+      if (payments.filter((p) => p.roundup > 0).length < 5) step = ["🫗", "Pay your next chai or auto through Rove", "Smart round-ups catch the small spends that quietly add up.", () => open("scan")];
+      break;
+    default:
+  }
+  if (!step) return null;
+  const [emoji, title, body, onClick] = step;
+  return (
+    <button className="card row" style={{ textAlign: "left", width: "100%", borderColor: "var(--accent)" }} onClick={onClick}>
+      <Emoji e={emoji} size={36} />
+      <span className="grow">
+        <span className="eyebrow" style={{ display: "block" }}>Your next best step</span>
+        <b style={{ display: "block" }}>{title}</b>
+        <span className="small muted">{body}</span>
+      </span>
+      <ChevronRight size={18} />
+    </button>
   );
 }
 

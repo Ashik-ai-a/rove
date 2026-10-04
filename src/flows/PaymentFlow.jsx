@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Landmark, CreditCard, Sparkles, ShieldCheck, AlertTriangle } from "lucide-react";
-import { CATEGORIES, cappedRoundUp, money, parseRupees } from "../../shared/money.js";
+import { CATEGORIES, cappedRoundUp, money, parseRupees, stepFor } from "../../shared/money.js";
 import { isVpa } from "../../shared/upi.js";
 import { post } from "../api.js";
 import { Emoji, Field, Money, Sheet, Switch, useAsync, useBurst, useToast, ErrorNote } from "../ui.jsx";
@@ -39,7 +39,7 @@ export function PaymentFlow({ data, preset = {}, onClose, onDone, manual: startM
     if (!amount || kind === "card_bill") return 0;
     if (instrument === "card" && !settings.roundupOnCard) return 0;
     return cappedRoundUp(amount, {
-      step: settings.roundupStep,
+      step: stepFor(amount, settings),
       multiplier: settings.multiplier,
       monthlyCap: settings.monthlyCap,
       usedThisMonth: data.pot.roundupUsed,

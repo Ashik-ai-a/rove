@@ -14,10 +14,15 @@ test("a new user signs up, sets up saving and logs a payment that rounds up", as
   await page.getByRole("button", { name: /Create my account/ }).click();
 
   await page.getByRole("button", { name: /Sounds fair/ }).click();
+  await page.getByRole("radio", { name: /Working professional/ }).click();
+  await page.getByRole("radio", { name: "₹30k–75k" }).click();
+  await page.getByRole("radio", { name: /Small spends add up/ }).click();
+  await page.getByRole("button", { name: /Build my plan/ }).click();
+  await expect(page.getByText("Made for a working professional.")).toBeVisible();
+  await expect(page.getByText("+₹3 saved")).toBeVisible(); // ₹347 → next ₹10
+  await page.getByRole("button", { name: /Looks good/ }).click();
   await page.getByLabel("Name it").fill("Kotak savings");
   await page.getByLabel("That account's UPI ID").fill("meera.save@kotak");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("radio", { name: "₹10", exact: true }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: /Start saving/ }).click();
 

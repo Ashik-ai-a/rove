@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronRight, SlidersHorizontal, Gauge, CalendarPlus, FileUp, Download, KeyRound, LogOut, Trash2, Info, LifeBuoy } from "lucide-react";
-import { money, paiseToRupeeString, parseRupees } from "../../shared/money.js";
+import { PERSONAS, money, paiseToRupeeString, parseRupees } from "../../shared/money.js";
 import { scoreBand } from "../../shared/rewards.js";
 import { parseStatement } from "../../shared/statement.js";
 import { isVpa } from "../../shared/upi.js";
@@ -65,6 +65,8 @@ const rupees = (p) => (p ? paiseToRupeeString(p) : "");
 export function Settings({ data, onClose, refresh }) {
   const s = data.settings;
   const [step, setStep] = useState(s.roundupStep);
+  const [mode, setMode] = useState(s.roundupMode);
+  const [persona, setPersona] = useState(s.persona);
   const [multiplier, setMultiplier] = useState(s.multiplier);
   const [onCard, setOnCard] = useState(s.roundupOnCard);
   const [cap, setCap] = useState(rupees(s.monthlyCap));
@@ -92,6 +94,8 @@ export function Settings({ data, onClose, refresh }) {
     run(async () => {
       await patch("/me/settings", {
         roundupStep: step,
+        roundupMode: mode,
+        persona,
         multiplier,
         roundupOnCard: onCard,
         monthlyCap: cap ? parseRupees(cap) : 0,
@@ -117,7 +121,21 @@ export function Settings({ data, onClose, refresh }) {
       <form className="stack-lg" onSubmit={save}>
         <section className="stack">
           <h3 className="h3">Round-ups</h3>
-          <Seg label="Round up to the next" value={step} onChange={setStep} options={[10, 50, 100].map((v) => ({ value: v, label: `₹${v}` }))} />
+          <Seg label="Round-up style" value={mode} onChange={setMode} options={[{ value: "smart", label: "Smart (scales with payment)" }, { value: "fixed", label: "Fixed step" }]} />
+          {mode === "smart" ? (
+            <div className="stack-sm">
+              <div className="chips" role="radiogroup" aria-label="Round-up profile">
+                {Object.entries(PERSONAS).map(([id, x]) => (
+                  <button type="button" key={id} className="chip" role="radio" aria-checked={persona === id} onClick={() => setPersona(id)}>{x.label}</button>
+                ))}
+              </div>
+              <p className="faint">
+                {PERSONAS[persona].bands.map(([below, st], i, all) => (i === all.length - 1 ? `bigger → next ₹${st.toLocaleString("en-IN")}` : `under ₹${below.toLocaleString("en-IN")} → next ₹${st.toLocaleString("en-IN")}`)).join(" · ")}
+              </p>
+            </div>
+          ) : (
+            <Seg label="Round up to the next" value={step} onChange={setStep} options={[10, 50, 100, 500, 1000].map((v) => ({ value: v, label: `₹${v.toLocaleString("en-IN")}` }))} />
+          )}
           <Seg
             label="Multiplier"
             value={multiplier}

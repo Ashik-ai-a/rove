@@ -217,6 +217,29 @@ p {
   font-size: 14px;
   border: 0;
 }
+.persona-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.persona-grid button {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  align-content: start;
+  text-align: left;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+.persona-grid button[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.persona-grid .faint {
+  font-size: 12.5px;
+}
 .emoji-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));

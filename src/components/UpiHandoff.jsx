@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import QRCode from "qrcode";
 import { Copy, ExternalLink, Smartphone, CheckCircle2, XCircle, AlertTriangle, Clock } from "lucide-react";
 import { device } from "../api.js";
 import { UPI_APPS, appLink } from "../../shared/upi.js";
@@ -18,7 +17,9 @@ export function UpiHandoff({ link, amount, payeeName, payeeVpa, mode = "payment"
 
   useEffect(() => {
     if (device.mobile) return;
-    QRCode.toDataURL(link, { margin: 1, width: 440, errorCorrectionLevel: "M" })
+    // Loaded only on desktop, where a QR is shown for the phone to scan.
+    import("qrcode")
+      .then(({ default: QRCode }) => QRCode.toDataURL(link, { margin: 1, width: 440, errorCorrectionLevel: "M" }))
       .then(setQr)
       .catch(() => setQr(""));
   }, [link]);

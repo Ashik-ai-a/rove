@@ -78,6 +78,8 @@ export default {
  "🛕": "hindu-temple",
  "🎂": "birthday-cake",
  "🔒": "locked",
+ "🌊": "water-wave",
+ "👉": "backhand-index-pointing-right",
  "🧭": "compass",
  "⭐": "star",
  "🌙": "crescent-moon",

@@ -1,5 +1,5 @@
 import { addDays, lastMonthly, weekStart } from "../shared/dates.js";
-import { cappedRoundUp, guessCategory, istDate, monthOf } from "../shared/money.js";
+import { cappedRoundUp, guessCategory, istDate, monthOf, stepFor } from "../shared/money.js";
 import { dueDateFor } from "../shared/cards.js";
 import { unitsFor, navOn } from "../shared/returns.js";
 import { tx } from "./db.js";
@@ -40,6 +40,9 @@ export async function seedDemo(db, userId, { now = Date.now, mf } = {}) {
 
   tx(db, () => {
     const settings = {
+      roundupMode: "smart",
+      persona: "professional",
+      worry: "small-spends",
       roundupStep: 10,
       multiplier: 2,
       roundupOnCard: true,
@@ -112,7 +115,7 @@ export async function seedDemo(db, userId, { now = Date.now, mf } = {}) {
         const amount = base * 100 + ((d * 37 + k * 11) % 9) * 100 + ((d + k) % 4 === 0 ? 50 : 0);
         const pid = pay(date, "merchant", name, `${name.toLowerCase().replace(/[^a-z]/g, "")}@demo`, amount, instrument);
         const m = monthOf(date);
-        const r = cappedRoundUp(amount, { step: 10, multiplier: 2, monthlyCap: 3000_00, usedThisMonth: used[m] ?? 0 });
+        const r = cappedRoundUp(amount, { step: stepFor(amount, { roundupMode: "smart", persona: "professional" }), multiplier: 2, monthlyCap: 3000_00, usedThisMonth: used[m] ?? 0 });
         if (r > 0) {
           used[m] = (used[m] ?? 0) + r;
           const pl = id(run("INSERT INTO pledges (user_id, payment_id, reason, amount, date, created_at) VALUES (?, ?, 'roundup', ?, ?, ?)", userId, pid, r, date, Date.parse(date)));

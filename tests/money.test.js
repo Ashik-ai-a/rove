@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cappedRoundUp, guessCategory, money, parseRupees, paydayAmount, roundUp } from "../shared/money.js";
+import { cappedRoundUp, guessCategory, money, parseRupees, paydayAmount, roundUp, stepFor } from "../shared/money.js";
 import { addMonths, lastMonthly, nextMonthly, weekStart, diffDays } from "../shared/dates.js";
 import { cardStatus, dueDateFor, minimumDueTrap, oneMonthCarryCost, utilizationBand } from "../shared/cards.js";
 import { billStatus, billsToIcs, cycleFor, wasOnTime } from "../shared/bills.js";
@@ -18,6 +18,24 @@ test("round-ups never invent money on exact amounts", () => {
   assert.equal(roundUp(34700, 10, 3), 900);
   assert.equal(roundUp(0, 10), 0);
   assert.equal(roundUp(-500, 10), 0);
+});
+
+test("smart round-ups scale with the person and the payment", () => {
+  const smart = (persona) => ({ roundupMode: "smart", persona });
+  assert.equal(stepFor(34700, smart("student")), 10);
+  assert.equal(stepFor(124500, smart("student")), 100);
+  assert.equal(stepFor(34700, smart("professional")), 10);
+  assert.equal(stepFor(245000, smart("professional")), 100);
+  assert.equal(stepFor(1860000, smart("professional")), 500);
+  assert.equal(stepFor(34700, smart("business")), 100);
+  assert.equal(stepFor(1860000, smart("business")), 1000);
+  assert.equal(stepFor(34700, smart("hni")), 100);
+  assert.equal(stepFor(245000, smart("hni")), 1000);
+  assert.equal(stepFor(47_500_00, smart("hni")), 10_000);
+  // A ₹350 coffee rounds up ₹50 for an HNI — never a ₹9,650 "round-up".
+  assert.equal(roundUp(35000, stepFor(35000, smart("hni"))), 5000);
+  assert.equal(roundUp(34700, stepFor(34700, smart("hni"))), 5300);
+  assert.equal(stepFor(34700, { roundupMode: "fixed", roundupStep: 500 }), 500);
 });
 
 test("monthly cap limits round-ups", () => {
