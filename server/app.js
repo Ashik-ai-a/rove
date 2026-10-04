@@ -88,7 +88,7 @@ async function serveStatic(req, res, staticDir, rawPath) {
     return false;
   }
   if (pathname === "/") pathname = "/index.html";
-  if (!/^\/(?:assets\/|emoji\/)?[a-z0-9][a-z0-9._-]*$/i.test(pathname)) return false;
+  if (!/^\/(?:assets\/)?[a-z0-9][a-z0-9._-]*$/i.test(pathname)) return false;
   const type = MIME[path.posix.extname(pathname)];
   if (!type) return false;
   let file;
@@ -106,7 +106,6 @@ async function serveStatic(req, res, staticDir, rawPath) {
     const stat = await file.stat();
     if (!stat.isFile()) return false;
     const immutable = pathname.startsWith("/assets/");
-    const emoji = pathname.startsWith("/emoji/");
     const gzip =
       stat.size > 1024 &&
       /\bgzip\b/.test(req.headers["accept-encoding"] ?? "") &&
@@ -114,7 +113,7 @@ async function serveStatic(req, res, staticDir, rawPath) {
     res.writeHead(200, {
       "Content-Type": type,
       ...(gzip ? { "Content-Encoding": "gzip", Vary: "Accept-Encoding" } : { "Content-Length": stat.size }),
-      "Cache-Control": immutable ? "public, max-age=31536000, immutable" : emoji ? "public, max-age=604800" : "no-cache",
+      "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "no-cache",
       ...(type.startsWith("text/html") ? { "Content-Security-Policy": CSP } : {}),
     });
     if (req.method === "HEAD") res.end();

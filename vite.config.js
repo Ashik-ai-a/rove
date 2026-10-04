@@ -46,8 +46,6 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,png,svg}"],
-        // Emoji load on demand and are cached on first use, not all at install.
-        globIgnores: ["emoji/**"],
         navigateFallback: "index.html",
         navigateFallbackDenylist: [
           /^\/api(?:\/|$)/,
@@ -56,14 +54,8 @@ export default defineConfig({
         ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        // Never cache API (financial) responses; only static emoji artwork.
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith("/emoji/"),
-            handler: "CacheFirst",
-            options: { cacheName: "rove-emoji", expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 90 } },
-          },
-        ],
+        // Only the built app shell is cached. API (financial) responses never are.
+        runtimeCaching: [],
       },
       devOptions: { enabled: false },
     }),

@@ -15,12 +15,12 @@ export const COIN_RULES = {
 };
 
 export const LEVELS = [
-  { id: "spark", emoji: "✨", name: "Spark", min: 0, perk: "Round-ups and Card Shield" },
-  { id: "saver", emoji: "🐷", name: "Saver", min: 500, perk: "Unlocks the Forest theme" },
-  { id: "builder", emoji: "🧱", name: "Builder", min: 1_500, perk: "Unlocks 5x round-up multiplier" },
-  { id: "strategist", emoji: "♟️", name: "Strategist", min: 4_000, perk: "Unlocks the Midnight Gold theme" },
-  { id: "wealth", emoji: "💎", name: "Wealth Maker", min: 10_000, perk: "Two free streak freezes" },
-  { id: "legend", emoji: "👑", name: "Legend", min: 25_000, perk: "A Legend badge on your profile" },
+  { id: "spark", metal: "bronze", emoji: "✨", name: "Spark", min: 0, perk: "Round-ups and Card Shield" },
+  { id: "saver", metal: "bronze", emoji: "🐷", name: "Saver", min: 500, perk: "Unlocks the Forest theme" },
+  { id: "builder", metal: "silver", emoji: "🧱", name: "Builder", min: 1_500, perk: "Unlocks 5x round-up multiplier" },
+  { id: "strategist", metal: "silver", emoji: "♟️", name: "Strategist", min: 4_000, perk: "Unlocks the Midnight Gold theme" },
+  { id: "wealth", metal: "gold", emoji: "💎", name: "Wealth Maker", min: 10_000, perk: "Two free streak freezes" },
+  { id: "legend", metal: "onyx", emoji: "👑", name: "Legend", min: 25_000, perk: "A Legend badge on your profile" },
 ];
 
 export function levelFor(xp) {
@@ -64,18 +64,18 @@ export const STORE = [
 ];
 
 export const BADGES = [
-  { id: "first-sweep", name: "First move", emoji: "🌱", blurb: "Moved your first round-ups to savings." },
-  { id: "saved-1k", name: "₹1,000 club", emoji: "🥉", blurb: "₹1,000 actually moved to savings." },
-  { id: "saved-10k", name: "₹10,000 club", emoji: "🥈", blurb: "₹10,000 actually moved to savings." },
-  { id: "saved-1l", name: "Lakhpati saver", emoji: "🥇", blurb: "₹1,00,000 actually moved to savings." },
-  { id: "streak-4", name: "Month of momentum", emoji: "🔥", blurb: "Saved four weeks in a row." },
-  { id: "streak-12", name: "Quarter strong", emoji: "⚡", blurb: "Saved twelve weeks in a row." },
-  { id: "card-full-3", name: "Zero interest hero", emoji: "💳", blurb: "Paid a card statement in full three times." },
-  { id: "bills-10", name: "Never late", emoji: "⏰", blurb: "Paid ten bills on or before their due date." },
-  { id: "emergency-1", name: "Safety net", emoji: "🛟", blurb: "Emergency goal covers one month of essentials." },
-  { id: "emergency-6", name: "Unshakeable", emoji: "🏔️", blurb: "Emergency goal covers six months of essentials." },
-  { id: "first-invest", name: "Owner, not saver", emoji: "📈", blurb: "Recorded your first mutual fund holding." },
-  { id: "dispute-won", name: "Got it back", emoji: "↩️", blurb: "Tracked a failed payment until the refund arrived." },
+  { id: "first-sweep", metal: "bronze", name: "First move", emoji: "🌱", blurb: "Moved your first round-ups to savings." },
+  { id: "saved-1k", metal: "bronze", name: "₹1,000 club", emoji: "🥉", blurb: "₹1,000 actually moved to savings." },
+  { id: "saved-10k", metal: "silver", name: "₹10,000 club", emoji: "🥈", blurb: "₹10,000 actually moved to savings." },
+  { id: "saved-1l", metal: "gold", name: "Lakhpati saver", emoji: "🥇", blurb: "₹1,00,000 actually moved to savings." },
+  { id: "streak-4", metal: "bronze", name: "Month of momentum", emoji: "🔥", blurb: "Saved four weeks in a row." },
+  { id: "streak-12", metal: "gold", name: "Quarter strong", emoji: "⚡", blurb: "Saved twelve weeks in a row." },
+  { id: "card-full-3", metal: "silver", name: "Zero interest hero", emoji: "💳", blurb: "Paid a card statement in full three times." },
+  { id: "bills-10", metal: "silver", name: "Never late", emoji: "⏰", blurb: "Paid ten bills on or before their due date." },
+  { id: "emergency-1", metal: "bronze", name: "Safety net", emoji: "🛟", blurb: "Emergency goal covers one month of essentials." },
+  { id: "emergency-6", metal: "gold", name: "Unshakeable", emoji: "🏔️", blurb: "Emergency goal covers six months of essentials." },
+  { id: "first-invest", metal: "silver", name: "Owner, not saver", emoji: "📈", blurb: "Recorded your first mutual fund holding." },
+  { id: "dispute-won", metal: "bronze", name: "Got it back", emoji: "↩️", blurb: "Tracked a failed payment until the refund arrived." },
 ];
 export const badgeById = (id) => BADGES.find((b) => b.id === id);
 

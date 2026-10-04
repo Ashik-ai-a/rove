@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { X, AlertCircle, CheckCircle2 } from "lucide-react";
 import { money } from "../shared/money.js";
-import EMOJI from "./emoji/names.js";
+import { Glyph, Medallion, RoveCoin } from "./glyphs.jsx";
 
 // ---------- toasts ----------
 const ToastCtx = createContext(() => {});
@@ -198,35 +198,18 @@ export function Ring({ value, size = 64, stroke = 7, color = "var(--accent)", tr
   );
 }
 
-/** Fluent Emoji artwork, identical on every phone. Unknown emoji fall back to the system font. */
-export function Emoji({ e, size = 20, label }) {
-  const name = e ? EMOJI[e.replace(/️/g, "")] : null;
-  if (!name) {
-    return (
-      <span className="emoji" style={{ fontSize: size * 0.9, lineHeight: 1 }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>
-        {e}
-      </span>
-    );
-  }
-  return (
-    <img
-      className="emoji"
-      src={`/emoji/${name}.svg`}
-      width={size}
-      height={size}
-      alt={label ?? ""}
-      aria-hidden={label ? undefined : "true"}
-      loading="lazy"
-      decoding="async"
-      draggable="false"
-    />
-  );
+/**
+ * Rove's icon voice. Small sizes are fine line icons in a brand tone; 40px and up become a
+ * struck-metal medallion. Data keeps short emoji codes; they are never rendered as emoji.
+ */
+export function Emoji({ e, size = 20, label, metal, locked, tile }) {
+  if (size >= 40) return <Medallion e={e} size={size} metal={metal ?? "gold"} locked={locked} />;
+  return <Glyph e={e} size={size} label={label} tile={tile} />;
 }
 
 export function Coin({ size = 18 }) {
-  return <Emoji e="🪙" size={size} />;
+  return <RoveCoin size={size} />;
 }
-
 export function Empty({ emoji, title, children }) {
   return (
     <div className="empty">

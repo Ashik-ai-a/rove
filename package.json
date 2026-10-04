@@ -27,7 +27,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@iconify-json/fluent-emoji": "^1.2.7",
     "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@playwright/test": "^1.56.0",
     "@vite-pwa/assets-generator": "^1.0.2",

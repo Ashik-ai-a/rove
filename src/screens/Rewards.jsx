@@ -53,7 +53,7 @@ export function Rewards({ data, refresh, open }) {
       <section className="hero">
         <div className="row-between">
           <div className="row">
-            <span className="level-medal"><Emoji e={level.emoji} size={40} /></span>
+            <Emoji e={level.emoji} size={58} metal={level.metal} />
             <div>
               <p className="eyebrow">Level {level.index + 1} of {LEVELS.length}</p>
               <h1 className="h1" style={{ marginTop: 2 }}>{level.name}</h1>
@@ -73,7 +73,7 @@ export function Rewards({ data, refresh, open }) {
         <div className="level-road" aria-label="Levels">
           {LEVELS.map((l, i) => (
             <div key={l.id} className="level-step" data-reached={i <= level.index} title={`${l.name}: ${l.perk}`}>
-              <Emoji e={l.emoji} size={26} />
+              <Emoji e={l.emoji} size={40} metal={l.metal} locked={i > level.index} />
               <span>{l.name.split(" ")[0]}</span>
             </div>
           ))}
@@ -88,14 +88,13 @@ export function Rewards({ data, refresh, open }) {
             <br />
             <span className="faint">Earned by saving and paying in full. Tap to scratch.</span>
           </span>
-          <Emoji e="🎊" size={28} />
         </button>
       )}
 
       <section className="card stack">
         <div className="row-between">
           <div className="row">
-            <Emoji e="🔥" size={44} />
+            <Emoji e="🔥" size={48} metal="bronze" />
             <div>
               <h2 className="h2 num">{streak.weeks}-week streak</h2>
               <p className="faint">{streak.activeThisWeek ? "Saved this week ✓" : "Move savings this week to keep it alive"}</p>
@@ -147,8 +146,8 @@ export function Rewards({ data, refresh, open }) {
             return (
               <div key={b.id} className="badge" data-locked={!has} title={b.blurb}>
                 <span className="badge-art">
-                  <Emoji e={b.emoji} size={46} />
-                  {!has && <span className="badge-lock"><Emoji e="🔒" size={16} /></span>}
+                  <Emoji e={b.emoji} size={56} metal={b.metal} locked={!has} />
+                  {!has && <span className="badge-lock"><Lock size={11} strokeWidth={2.2} /></span>}
                 </span>
                 <b className="small">{b.name}</b>
                 <span className="faint" style={{ fontSize: 11.5 }}>{has ? "Earned" : b.blurb}</span>
