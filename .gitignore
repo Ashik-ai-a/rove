@@ -6,3 +6,5 @@ playwright-report/
 
 data/
 
+test-results/
+playwright-report/
