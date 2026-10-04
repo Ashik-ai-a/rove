@@ -57,6 +57,8 @@ function parseCookies(header = "") {
 }
 
 async function readBody(req, limit) {
+  const empty = !req.headers["transfer-encoding"] && (req.headers["content-length"] ?? "0") === "0";
+  if (empty) return {};
   const type = req.headers["content-type"] ?? "";
   if (!/^application\/json(?:\s*;|$)/i.test(type)) throw new ApiError(415, "Send JSON");
   const chunks = [];
@@ -142,6 +144,7 @@ export function createApp({
   fetchImpl = fetch,
   secureCookies = false,
   trustProxy = false,
+  allowedOrigins = [],
   random,
 } = {}) {
   const db = openDb(dbFile);
@@ -172,6 +175,8 @@ export function createApp({
     auth.purgeDemos();
     const { userId, token } = auth.createDemoUser();
     await seedDemo(db, userId, { now, mf });
+    // Settle the sample's history badges now, so the first screen isn't a wall of celebrations.
+    service.summary(userId);
     signedIn(res, token, 201, { ok: true });
   }, { public: true, auth: true });
   route("POST", /^\/api\/auth\/logout$/, ({ res, token }) => {
@@ -321,7 +326,9 @@ export function createApp({
       let sameOrigin = true;
       if (origin) {
         try {
-          sameOrigin = new URL(origin).host === req.headers.host;
+          const host = new URL(origin).host;
+          const forwarded = trustProxy ? String(req.headers["x-forwarded-host"] ?? "").split(",")[0].trim() : "";
+          sameOrigin = host === req.headers.host || host === forwarded || allowedOrigins.includes(origin);
         } catch {
           sameOrigin = false;
         }

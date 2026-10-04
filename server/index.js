@@ -23,6 +23,8 @@ const { server } = createApp({
   // Behind HTTPS in production, cookies must be Secure and the proxy's client IP trusted.
   secureCookies: production || process.env.SECURE_COOKIES === "1",
   trustProxy: process.env.TRUST_PROXY === "1",
+  // e.g. PUBLIC_ORIGIN=https://rove.example.com when a proxy rewrites the Host header.
+  allowedOrigins: (process.env.PUBLIC_ORIGIN ?? "").split(",").map((s) => s.trim()).filter(Boolean),
 });
 server.listen(port, host, () => {
   const address = server.address();

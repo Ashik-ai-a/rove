@@ -3,8 +3,9 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  server: { proxy: { "/api": "http://127.0.0.1:3001" } },
-  preview: { proxy: { "/api": "http://127.0.0.1:3001" } },
+  // Keep the browser's Host header so the API's same-origin (CSRF) check sees the real origin.
+  server: { proxy: { "/api": { target: "http://127.0.0.1:3001", changeOrigin: false } } },
+  preview: { proxy: { "/api": { target: "http://127.0.0.1:3001", changeOrigin: false } } },
   plugins: [
     react(),
     VitePWA({
@@ -12,10 +13,10 @@ export default defineConfig({
       includeAssets: ["rove-icon.svg", "apple-touch-icon-180x180.png"],
       manifest: {
         id: "/",
-        name: "Rove - Your next move",
+        name: "Rove — Save as you spend",
         short_name: "Rove",
         description:
-          "Private money planning and simulated goal saving. No real money moves.",
+          "Round up every UPI payment into real savings, keep credit cards interest-free, and get rewarded for good money habits.",
         lang: "en-IN",
         start_url: "/",
         scope: "/",

@@ -1,543 +1,323 @@
-import assert from "node:assert/strict";
-import http from "node:http";
-import { once } from "node:events";
-import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import test from "node:test";
-import { createApiServer } from "../server/app.js";
+import assert from "node:assert/strict";
+import { createApp } from "../server/app.js";
 
-const CODE = "HDFC0000001";
-const RECORD = {
-  IFSC: CODE,
-  BANK: "HDFC Bank",
-  BRANCH: "Test branch",
-  ADDRESS: "Public branch address",
-  CITY: "Mumbai",
-  STATE: "Maharashtra",
+// A fixed clock: Sunday 4 Oct 2026, 10:00 IST.
+const NOW = Date.parse("2026-10-04T04:30:00Z");
+
+const NAV = {
+  meta: { scheme_name: "Test Nifty 50 Index Fund - Direct Plan - Growth", fund_house: "Test MF", scheme_category: "Index Funds" },
+  data: [
+    { date: "01-10-2026", nav: "121.0000" },
+    { date: "01-10-2025", nav: "110.0000" },
+    { date: "01-10-2024", nav: "100.0000" },
+  ],
 };
-const upstream = (data = RECORD) => Response.json(data);
+const fakeFetch = async (url) => {
+  const u = String(url);
+  if (u.includes("/search")) return new Response(JSON.stringify([{ schemeCode: 999, schemeName: "Test Nifty 50 Index Fund - Direct Plan - Growth" }]), { status: 200 });
+  if (u.endsWith("/999")) return new Response(JSON.stringify(NAV), { status: 200 });
+  return new Response("{}", { status: 404 });
+};
 
-async function start(t, options = {}) {
-  const server = createApiServer({
-    fetchImpl: async () => upstream(),
-    ...options,
-  });
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  t.after(
-    () =>
-      new Promise((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-        server.closeAllConnections();
-      }),
-  );
-  const url = `http://127.0.0.1:${server.address().port}`;
-  return { server, url, get: (route, init) => fetch(url + route, init) };
-}
-
-function rawRequest(server, target, options = {}) {
-  return new Promise((resolve, reject) => {
-    const req = http.request(
-      {
-        hostname: "127.0.0.1",
-        port: server.address().port,
-        path: target,
-        method: options.method ?? "GET",
-        headers: options.headers,
-      },
-      (res) => {
-        let body = "";
-        res.setEncoding("utf8");
-        res.on("data", (chunk) => {
-          body += chunk;
-        });
-        res.on("end", () =>
-          resolve({ status: res.statusCode, headers: res.headers, body }),
-        );
-      },
-    );
-    req.on("error", reject);
-    req.end(options.body);
-  });
-}
-
-test("health is explicit about public-only capabilities and sends privacy headers", async (t) => {
-  const { get } = await start(t);
-  const response = await get("/api/health", {
-    headers: { Origin: "https://other.example" },
-  });
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {
-    status: "ok",
-    mode: "public-data-only",
-    liveBanking: false,
-  });
-  assert.equal(response.headers.get("cache-control"), "no-store");
-  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
-  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
-  assert.equal(response.headers.get("access-control-allow-origin"), null);
-  assert.equal(response.headers.get("set-cookie"), null);
-});
-
-test('currency HTTP route forwards only allowlisted pairs and rejects financial query data',async t=>{
-  let calls=0;
-  const {get}=await start(t,{now:()=>Date.UTC(2026,8,9),fetchImpl:async url=>{calls++;assert.equal(url,'https://api.frankfurter.dev/v1/latest?base=INR&symbols=USD');return Response.json({amount:1,base:'INR',date:'2026-09-08',rates:{USD:0.01}});}});
-  const response=await get('/api/currency/INR/USD');assert.equal(response.status,200);assert.equal((await response.json()).rate,0.01);
-  assert.equal((await get('/api/currency/INR/USD?amount=30000')).status,400);
-  assert.equal((await get('/api/currency/INR/ZZZ')).status,400);
-  assert.equal((await get('/api/currency/INR/USD',{method:'POST'})).status,405);
-  assert.equal(calls,1);
-});
-
-test("IFSC uses a fixed upstream, sanitizes fields, and caches public records", async (t) => {
-  let calls = 0;
-  const time = Date.UTC(2026, 8, 9);
-  const { get } = await start(t, {
-    now: () => time,
-    fetchImpl: async (url, options) => {
-      calls++;
-      assert.equal(url, `https://ifsc.razorpay.com/${CODE}`);
-      assert.equal(options.redirect, "error");
-      assert.equal(options.method, "GET");
-      assert.ok(options.signal instanceof AbortSignal);
-      assert.deepEqual(options.headers, { Accept: "application/json" });
-      return upstream({
-        ...RECORD,
-        BANK: " HDFC Bank ",
-        account: "excluded",
-        URL: "https://tracker.example",
-      });
-    },
-  });
-  const response = await get(`/api/ifsc/${CODE.toLowerCase()}`, {
-    headers: {
-      Cookie: "private=not-forwarded",
-      Authorization: "Bearer not-forwarded",
-    },
-  });
-  assert.equal(response.status, 200);
-  const first = await response.json();
-  assert.deepEqual(
-    Object.keys(first).sort(),
-    [
-      "ifsc",
-      "bank",
-      "branch",
-      "address",
-      "city",
-      "state",
-      "source",
-      "fetchedAt",
-      "disclaimer",
-      "cached",
-    ].sort(),
-  );
-  assert.equal(first.bank, "HDFC Bank");
-  assert.equal(first.ifsc, CODE);
-  assert.equal(first.source, "Razorpay public IFSC directory");
-  assert.equal(first.fetchedAt, new Date(time).toISOString());
-  assert.match(first.disclaimer, /not bank account verification/);
-  assert.equal(first.cached, false);
-  const second = await (await get(`/api/ifsc/${CODE}`)).json();
-  assert.deepEqual(second, { ...first, cached: true });
-  assert.equal(calls, 1);
-});
-
-test("malformed codes and query strings never reach upstream", async (t) => {
-  let calls = 0;
-  const { get } = await start(t, {
-    fetchImpl: async () => {
-      calls++;
-      return upstream();
-    },
-  });
-  for (const route of [
-    "/api/ifsc/",
-    "/api/ifsc/123",
-    "/api/ifsc/HDFC1000001",
-    "/api/ifsc/HDFC000000!",
-    "/api/ifsc/https%3A%2F%2Fexample.com",
-    `/api/ifsc/${CODE}?account=secret`,
-    "/api/health?",
-    "/api/sponsors?income=100000",
-    "/api/sponsors?target=student",
-  ]) {
-    assert.equal((await get(route)).status, 400, route);
-  }
-  for (const route of [
-    "/api/nope",
-    "/api/nope?x=y",
-    "/api/ifsc",
-    "/api/ifsc/a/b",
-    "/other",
-  ]) {
-    const response = await get(route);
-    assert.equal(response.status, 404, route);
-    assert.match(response.headers.get("content-type"), /application\/json/);
-  }
-  assert.equal(calls, 0);
-});
-
-test("non-GET API methods and request bodies are refused without upstream calls", async (t) => {
-  let calls = 0;
-  const { get, server } = await start(t, {
-    fetchImpl: async () => {
-      calls++;
-      return upstream();
-    },
-  });
-  for (const route of ["/api/health", "/api/sponsors", `/api/ifsc/${CODE}`]) {
-    for (const method of ["POST", "PUT", "DELETE", "OPTIONS", "HEAD"]) {
-      const response = await get(route, {
+async function start(opts = {}) {
+  let clock = NOW;
+  const { server } = createApp({ fetchImpl: fakeFetch, now: () => clock, random: () => 0, ...opts });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const client = () => {
+    let cookie = "";
+    const call = async (method, path, body, headers = {}) => {
+      const res = await fetch(base + path, {
         method,
-        ...(method === "POST" ? { body: '{"account":"private"}' } : {}),
+        headers: { ...(body !== undefined ? { "content-type": "application/json" } : {}), ...(method !== "GET" ? { "x-rove": "1" } : {}), cookie, ...headers },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
       });
-      assert.equal(response.status, 405);
-      assert.equal(response.headers.get("allow"), "GET");
-      assert.equal(response.headers.get("access-control-allow-origin"), null);
-    }
-  }
-  const response = await rawRequest(server, `/api/ifsc/${CODE}`, {
-    headers: { "Content-Length": "7" },
-    body: "private",
-  });
-  assert.equal(response.status, 400);
-  assert.equal(calls, 0);
-});
-
-test("sponsor endpoint is exactly the untargeted, unpaid house message", async (t) => {
-  const { get } = await start(t, {
-    fetchImpl: () => {
-      throw new Error("Must not fetch");
-    },
-  });
-  const response = await get("/api/sponsors");
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {
-    placement: "insights-footer",
-    campaign: {
-      id: "rove-house-1",
-      sponsor: "Rove",
-      label: "House message - no paid advertiser",
-      title: "A plan beats a payday panic.",
-      body: "Try a simple spending plan before your next income.",
-      actionLabel: "Review my money plan",
-      action: "money-plan",
-      paid: false,
-    },
-  });
-});
-
-test("upstream missing records, outages, and redirects are not cached or fabricated", async (t) => {
-  for (const [name, fetchImpl, status] of [
-    ["missing", async () => new Response(null, { status: 404 }), 404],
-    ["outage", async () => new Response(null, { status: 500 }), 503],
-    [
-      "network",
-      async () => {
-        throw new Error("private upstream detail");
-      },
-      503,
-    ],
-    [
-      "redirect",
-      async () =>
-        new Response(null, {
-          status: 302,
-          headers: { Location: "https://example.com" },
-        }),
-      503,
-    ],
-  ]) {
-    await t.test(name, async (t) => {
-      let calls = 0;
-      const { get } = await start(t, {
-        fetchImpl: (...args) => {
-          calls++;
-          return fetchImpl(...args);
-        },
-      });
-      for (let i = 0; i < 2; i++) {
-        const response = await get(`/api/ifsc/${CODE}`);
-        assert.equal(response.status, status);
-        if (status === 503)
-          assert.equal(response.headers.get("retry-after"), "60");
-        const data = await response.json();
-        assert.deepEqual(Object.keys(data), ["error"]);
-        assert.doesNotMatch(data.error, /private upstream detail/);
+      const set = res.headers.get("set-cookie");
+      if (set) cookie = set.split(";")[0];
+      const text = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = text;
       }
-      assert.equal(calls, 2);
-    });
-  }
-});
+      return { status: res.status, data, headers: res.headers };
+    };
+    return call;
+  };
+  return { server, base, client, advance: (ms) => (clock += ms), close: () => new Promise((r) => server.close(r)) };
+}
 
-test("malformed, mismatched, mistyped, and oversized directory responses fail closed", async (t) => {
-  const invalid = [
-    [
-      "malformed JSON",
-      () =>
-        new Response("{", { headers: { "Content-Type": "application/json" } }),
-    ],
-    ["no data", () => upstream(null)],
-    ["empty data", () => upstream({})],
-    ["array", () => upstream([RECORD])],
-    ["mismatched IFSC", () => upstream({ ...RECORD, IFSC: "ICIC0000001" })],
-    ["missing bank", () => upstream({ ...RECORD, BANK: undefined })],
-    ["empty branch", () => upstream({ ...RECORD, BRANCH: "   " })],
-    ["mistyped field", () => upstream({ ...RECORD, CITY: {} })],
-    ["null field", () => upstream({ ...RECORD, STATE: null })],
-    ["long bank", () => upstream({ ...RECORD, BANK: "x".repeat(201) })],
-    ["long address", () => upstream({ ...RECORD, ADDRESS: "x".repeat(2001) })],
-    ["wrong content type", () => new Response(JSON.stringify(RECORD))],
-    [
-      "declared oversized",
-      () =>
-        new Response("{}", {
-          headers: {
-            "Content-Type": "application/json",
-            "Content-Length": "65537",
-          },
-        }),
-    ],
-    [
-      "stream oversized",
-      () => upstream({ ...RECORD, ignored: "x".repeat(65536) }),
-    ],
-    [
-      "invalid UTF-8",
-      () =>
-        new Response(new Uint8Array([0xff]), {
-          headers: { "Content-Type": "application/json" },
-        }),
-    ],
-  ];
-  for (const [name, response] of invalid) {
-    await t.test(name, async (t) => {
-      let calls = 0;
-      const { get } = await start(t, {
-        fetchImpl: async () => {
-          calls++;
-          return response();
-        },
-      });
-      for (let i = 0; i < 2; i++) {
-        const result = await get(`/api/ifsc/${CODE}`);
-        assert.equal(result.status, 502);
-        assert.deepEqual(await result.json(), {
-          error: "Invalid public directory response",
-        });
-      }
-      assert.equal(calls, 2);
-    });
-  }
-});
-
-test("stream cap stops and cancels an oversized body without reading the remainder", async (t) => {
-  let pulls = 0;
-  let cancelled = false;
-  const { get } = await start(t, {
-    fetchImpl: async () =>
-      new Response(
-        new ReadableStream(
-          {
-            pull(controller) {
-              pulls++;
-              controller.enqueue(new Uint8Array(32 * 1024));
-            },
-            cancel() {
-              cancelled = true;
-            },
-          },
-          { highWaterMark: 0 },
-        ),
-        { headers: { "Content-Type": "application/json" } },
-      ),
+async function onboarded(app, phone = "9876501234") {
+  const call = app.client();
+  assert.equal((await call("POST", "/api/auth/register", { phone, name: "Asha", pin: "482913" })).status, 201);
+  const ob = await call("POST", "/api/me/onboarding", {
+    settings: { destVpa: "asha.save@okaxis", destName: "Savings", roundupStep: 10, multiplier: 1 },
+    goal: { name: "Emergency", emoji: "🛟", kind: "emergency", target: 1_00_000_00 },
   });
-  const response = await get(`/api/ifsc/${CODE}`);
-  assert.equal(response.status, 502);
-  assert.equal(pulls, 3);
-  assert.equal(cancelled, true);
-});
+  assert.equal(ob.status, 200, JSON.stringify(ob.data));
+  return call;
+}
 
-test("deadline aborts both a stalled fetch and a stalled response body", async (t) => {
-  for (const bodyStall of [false, true]) {
-    await t.test(bodyStall ? "body" : "fetch", async (t) => {
-      let signal;
-      const { get } = await start(t, {
-        timeoutMs: 20,
-        fetchImpl: async (_, options) => {
-          signal = options.signal;
-          if (!bodyStall) return new Promise(() => {});
-          return new Response(
-            new ReadableStream({
-              start(controller) {
-                options.signal.addEventListener(
-                  "abort",
-                  () => controller.error(new Error("aborted")),
-                  { once: true },
-                );
-              },
-            }),
-            { headers: { "Content-Type": "application/json" } },
-          );
-        },
-      });
-      const response = await get(`/api/ifsc/${CODE}`, {
-        signal: AbortSignal.timeout(2000),
-      });
-      assert.equal(response.status, 503);
-      assert.equal(response.headers.get("retry-after"), "60");
-      assert.equal(signal.aborted, true);
-    });
+test("accounts: weak PINs, duplicates, login lockout, logout", async () => {
+  const app = await start();
+  try {
+    const call = app.client();
+    assert.equal((await call("POST", "/api/auth/register", { phone: "9876501234", name: "A", pin: "123456" })).status, 400);
+    assert.equal((await call("POST", "/api/auth/register", { phone: "1234567890", name: "A", pin: "482913" })).status, 400);
+    assert.equal((await call("POST", "/api/auth/register", { phone: "+91 98765 01234", name: "A", pin: "482913" })).status, 201);
+    assert.equal((await call("GET", "/api/me")).status, 200);
+    assert.equal((await app.client()("POST", "/api/auth/register", { phone: "9876501234", name: "B", pin: "482913" })).status, 409);
+
+    const other = app.client();
+    for (let i = 0; i < 4; i += 1) assert.equal((await other("POST", "/api/auth/login", { phone: "9876501234", pin: "000111" })).status, 401);
+    const locked = await other("POST", "/api/auth/login", { phone: "9876501234", pin: "000111" });
+    assert.match(locked.data.error, /Locked/);
+    assert.equal((await other("POST", "/api/auth/login", { phone: "9876501234", pin: "482913" })).status, 429);
+    app.advance(16 * 60_000);
+    assert.equal((await other("POST", "/api/auth/login", { phone: "9876501234", pin: "482913" })).status, 200);
+
+    assert.equal((await call("POST", "/api/auth/logout", {})).status, 200);
+    assert.equal((await call("GET", "/api/me")).status, 401);
+  } finally {
+    await app.close();
   }
 });
 
-test("cache expires after 24 hours without stale fallback", async (t) => {
-  let time = Date.UTC(2026, 8, 9);
-  let calls = 0;
-  const { get } = await start(t, {
-    now: () => time,
-    fetchImpl: async () => {
-      if (++calls > 1) throw new Error("offline");
-      return upstream();
-    },
-  });
-  assert.equal((await get(`/api/ifsc/${CODE}`)).status, 200);
-  time += 24 * 60 * 60 * 1000 - 1;
-  assert.equal((await (await get(`/api/ifsc/${CODE}`)).json()).cached, true);
-  time++;
-  assert.equal((await get(`/api/ifsc/${CODE}`)).status, 503);
-  assert.equal(calls, 2);
+test("security: CSRF header, cross-origin, auth required, no full card numbers", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const noHeader = await fetch(`${app.base}/api/goals`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    assert.equal(noHeader.status, 403);
+    const cross = await call("POST", "/api/goals", {}, { origin: "https://evil.example" });
+    assert.equal(cross.status, 403);
+    assert.equal((await app.client()("GET", "/api/me")).status, 401);
+    const full = await call("POST", "/api/cards", { nickname: "X", issuer: "4111 1111 1111 1111", last4: "1111", network: "visa", limit: 1_00_000_00, statementDay: 1, dueDay: 20 });
+    assert.equal(full.status, 400);
+    assert.match(full.data.error, /full card number/);
+  } finally {
+    await app.close();
+  }
 });
 
-test("cache evicts oldest successful key at its configured bound", async (t) => {
-  let calls = 0;
-  const { get } = await start(t, {
-    cacheMaxEntries: 2,
-    fetchImpl: async (url) => {
-      calls++;
-      return upstream({ ...RECORD, IFSC: url.split("/").pop() });
-    },
-  });
-  for (const code of [
-    CODE,
-    "ICIC0000001",
-    "SBIN0000001",
-    "ICIC0000001",
-    CODE,
-  ]) {
-    assert.equal((await get(`/api/ifsc/${code}`)).status, 200);
+test("the core loop: pay → round-up → move to savings → goal, coins, streak, badge", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const p = await call("POST", "/api/payments", { kind: "merchant", payeeVpa: "chai@ybl", payeeName: "Chai", amount: 34700 });
+    assert.equal(p.status, 200);
+    assert.equal(p.data.upiLink, "upi://pay?pa=chai@ybl&pn=Chai&am=347&cu=INR");
+    // Nothing counts until the user confirms.
+    let me = (await call("GET", "/api/me")).data;
+    assert.equal(me.pot.unswept, 0);
+    assert.equal(me.awaiting.length, 1);
+
+    const ok = await call("POST", `/api/payments/${p.data.id}/status`, { status: "success", utr: "426817390215" });
+    assert.deepEqual(ok.data, { roundup: 300, coins: 2 });
+    assert.equal((await call("POST", `/api/payments/${p.data.id}/status`, { status: "pending" })).status, 400);
+
+    await call("POST", "/api/pledges", { amount: 5000_00, reason: "payday" });
+    assert.equal((await call("POST", "/api/pledges", { amount: 100_00, reason: "payday" })).status, 400);
+
+    const sweep = await call("POST", "/api/sweeps", {});
+    assert.equal(sweep.data.amount, 5003_00);
+    assert.match(sweep.data.upiLink, /pa=asha.save@okaxis.*am=5003/);
+    me = (await call("GET", "/api/me")).data;
+    assert.equal(me.pot.unswept, 0, "pledges are locked to the open transfer");
+    assert.ok(me.pot.pendingSweep);
+
+    const done = await call("POST", `/api/sweeps/${sweep.data.id}/status`, { status: "success" });
+    assert.equal(done.data.streak, 1);
+    me = (await call("GET", "/api/me")).data;
+    assert.equal(me.goals[0].balance, 5003_00);
+    assert.equal(me.pot.totalSwept, 5003_00);
+    assert.ok(me.rewards.badges.includes("first-sweep"));
+    assert.ok(me.rewards.badges.includes("saved-1k"));
+    assert.equal(me.rewards.scratch.length, 1);
+    const coinsBefore = me.rewards.balance;
+    const s = await call("POST", `/api/scratch/${me.rewards.scratch[0].id}`);
+    assert.equal(s.data.coins, 10); // random() = 0 → first row of the published table
+    await call("POST", `/api/scratch/${me.rewards.scratch[0].id}`); // idempotent
+    me = (await call("GET", "/api/me")).data;
+    assert.equal(me.rewards.balance, coinsBefore + 10);
+
+    // A swept payment can no longer be "un-paid".
+    assert.equal((await call("POST", `/api/payments/${p.data.id}/status`, { status: "failed" })).status, 400);
+  } finally {
+    await app.close();
   }
-  assert.equal(calls, 4);
-  assert.throws(() => createApiServer({ cacheMaxEntries: 501 }), RangeError);
-  assert.throws(() => createApiServer({ rateLimitMaxIps: 1001 }), RangeError);
 });
 
-test("rate limiting uses socket IP, not forwarded headers, and resets after a minute", async (t) => {
-  let time = 0;
-  const { get } = await start(t, {
-    now: () => time,
-    rateLimitMax: 2,
-    rateLimitMaxIps: 1,
-  });
-  for (let i = 0; i < 2; i++) {
-    assert.equal(
-      (
-        await get("/api/health", {
-          headers: { "X-Forwarded-For": `192.0.2.${i}` },
-        })
-      ).status,
-      200,
-    );
+test("failed sweeps release the money back to the pot", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    await call("POST", "/api/pledges", { amount: 250_00 });
+    const sw = await call("POST", "/api/sweeps", {});
+    await call("POST", `/api/sweeps/${sw.data.id}/status`, { status: "failed" });
+    const me = (await call("GET", "/api/me")).data;
+    assert.equal(me.pot.unswept, 250_00);
+    assert.equal(me.goals[0].balance, 0);
+  } finally {
+    await app.close();
   }
-  const limited = await get("/api/sponsors", {
-    headers: { "X-Forwarded-For": "192.0.2.99" },
-  });
-  assert.equal(limited.status, 429);
-  assert.equal(limited.headers.get("retry-after"), "60");
-  time = 60_000;
-  assert.equal((await get("/api/health")).status, 200);
 });
 
-test("default rate limit is 30 requests per socket IP per minute", async (t) => {
-  const { get } = await start(t, { now: () => 0 });
-  for (let i = 0; i < 30; i++)
-    assert.equal((await get("/api/health")).status, 200);
-  assert.equal((await get("/api/health")).status, 429);
+test("card shield: card spends, statement, pay in full reward", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const card = await call("POST", "/api/cards", { nickname: "Daily", issuer: "Bank", last4: "4821", network: "rupay", limit: 1_00_000_00, statementDay: 25, dueDay: 14, payVpa: "cc4821@bank" });
+    const spend = await call("POST", "/api/payments", { kind: "merchant", payeeVpa: "shop@ybl", amount: 1234_00, instrument: "card", cardId: card.data.id });
+    await call("POST", `/api/payments/${spend.data.id}/status`, { status: "success" });
+    assert.equal((await call("PUT", `/api/cards/${card.data.id}/statement`, { statementDate: "2026-10-05", balance: 100, minDue: 0 })).status, 400, "future statement");
+    assert.equal((await call("PUT", `/api/cards/${card.data.id}/statement`, { statementDate: "2026-09-25", balance: 15_000_00, minDue: 750_00 })).status, 200);
+    let me = (await call("GET", "/api/me")).data;
+    const c = me.cards[0];
+    assert.equal(c.status.dueDate, "2026-10-14");
+    assert.equal(c.status.remaining, 15_000_00);
+    assert.equal(c.status.unbilled, 1234_00);
+    assert.ok(c.carryCost > 0);
+
+    const pay = await call("POST", "/api/payments", { kind: "card_bill", cardId: card.data.id, amount: 15_000_00 });
+    assert.match(pay.data.upiLink, /pa=cc4821@bank/);
+    const res = await call("POST", `/api/payments/${pay.data.id}/status`, { status: "success" });
+    assert.equal(res.data.roundup, 0, "paying your own card isn't spending");
+    assert.equal(res.data.coins, 100);
+    me = (await call("GET", "/api/me")).data;
+    assert.equal(me.cards[0].status.state, "paid-full");
+    assert.equal(me.insights.monthSpent, 1234_00);
+  } finally {
+    await app.close();
+  }
 });
 
-test("optional static server serves exact build files and rejects traversal or source paths", async (t) => {
-  const fixture = await mkdtemp(path.join(tmpdir(), "rove-api-"));
-  t.after(() => rm(fixture, { recursive: true, force: true }));
-  const root = path.join(fixture, "dist");
-  await mkdir(path.join(root, "assets"), { recursive: true });
-  await mkdir(path.join(root, "src"));
-  await writeFile(
-    path.join(root, "index.html"),
-    "<!doctype html><title>Rove</title>",
-  );
-  await writeFile(
-    path.join(root, "assets", "app.js"),
-    "export const app = true;",
-  );
-  await writeFile(path.join(root, "sw.js"), "// service worker");
-  await writeFile(path.join(root, "manifest.webmanifest"), '{"name":"Rove"}');
-  await writeFile(path.join(root, "src", "secret.js"), "private source");
-  await writeFile(path.join(fixture, "secret.json"), '{"secret":true}');
-  const { get, server } = await start(t, { staticDir: root, now: () => 0 });
-  assert.equal((await get("/")).status, 200);
-  const head = await get("/assets/app.js", { method: "HEAD" });
-  assert.equal(head.status, 200);
-  assert.match(head.headers.get("content-type"), /text\/javascript/);
-  assert.ok(Number(head.headers.get("content-length")) > 0);
-  assert.equal(await head.text(), "");
-  for (const route of ["/sw.js", "/manifest.webmanifest"]) {
-    const response = await get(route);
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get("cache-control"), "no-cache");
+test("bills: on-time payment earns coins once; manual logging works", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const bill = await call("POST", "/api/bills", { name: "Power", type: "electricity", dueDay: 8, typicalAmount: 1200_00, payeeVpa: "power@bank" });
+    let me = (await call("GET", "/api/me")).data;
+    assert.equal(me.bills[0].status.state, "upcoming");
+    const p = await call("POST", "/api/payments", { kind: "bill", billId: bill.data.id, amount: 1187_00, source: "manual" });
+    assert.equal(p.data.coins, 25 + 2);
+    me = (await call("GET", "/api/me")).data;
+    assert.equal(me.bills[0].status.state, "paid");
+    const p2 = await call("POST", "/api/payments", { kind: "bill", billId: bill.data.id, amount: 13_00, source: "manual" });
+    assert.equal(p2.data.coins, 2, "same cycle can't be rewarded twice");
+    const ics = await call("GET", "/api/calendar.ics");
+    assert.match(ics.headers.get("content-type"), /text\/calendar/);
+    assert.match(ics.data, /SUMMARY:Pay Power/);
+  } finally {
+    await app.close();
   }
-  for (const route of [
-    "/../secret.json",
-    "/%2e%2e/secret.json",
-    "/assets/%2e%2e/index.html",
-    "/assets%2fapp.js",
-    "/assets%5capp.js",
-    "/assets\\app.js",
-    "/index.html%00.js",
-    "/%252e%252e/secret.json",
-    "/%ZZ",
-    "/src/secret.js",
-    "/server/app.js",
-    "/.env",
-    "/unknown",
-    "/api/unknown",
-    "/assets/missing.js",
-    "//index.html",
-  ]) {
-    const response = await rawRequest(server, route);
-    assert.equal(response.status, 404, route);
-    assert.match(response.headers["content-type"], /application\/json/);
-    assert.doesNotMatch(response.body, /<!doctype|private source|"secret"/);
-  }
-  assert.equal((await get("/index.html?target=private")).status, 200);
-  assert.equal((await get('/assets/app.js?__WB_REVISION__=test')).status,200);
-  assert.equal(
-    (await get("/", { method: "POST", body: "private" })).status,
-    405,
-  );
+});
 
-  await t.test("symlink files are not served", async (t) => {
-    try {
-      await symlink(
-        path.join(fixture, "secret.json"),
-        path.join(root, "linked.json"),
-      );
-    } catch (error) {
-      if (["EPERM", "EACCES"].includes(error.code))
-        return t.skip("OS does not permit creating symlinks");
-      throw error;
-    }
-    assert.equal((await get("/linked.json")).status, 404);
-  });
+test("failed-debit tracking and refunds", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const p = await call("POST", "/api/payments", { kind: "p2p", payeeVpa: "friend@okhdfc", amount: 2000_00 });
+    await call("POST", `/api/payments/${p.data.id}/status`, { status: "debited_failed", utr: "426817390215" });
+    app.advance(4 * 86_400_000);
+    let me = (await call("GET", "/api/me")).data;
+    assert.equal(me.disputes[0].dispute.lateDays, 3);
+    assert.equal(me.disputes[0].dispute.compensationDue, 300_00);
+    assert.equal(me.pot.unswept, 0, "no round-up on a failed payment");
+    const r = await call("POST", `/api/payments/${p.data.id}/status`, { status: "refunded" });
+    assert.equal(r.data.coins, 30);
+    me = (await call("GET", "/api/me")).data;
+    assert.ok(me.rewards.badges.includes("dispute-won"));
+  } finally {
+    await app.close();
+  }
+});
+
+test("statement import de-duplicates and rounds up recent spends", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const rows = [
+      { date: "2026-10-01", description: "Swiggy", amount: 345_00, seq: 0 },
+      { date: "2026-10-01", description: "Swiggy", amount: 345_00, seq: 1 },
+      { date: "2026-06-01", description: "Old", amount: 99_00, seq: 0 },
+    ];
+    const a = await call("POST", "/api/import", { rows, roundups: true });
+    assert.deepEqual(a.data, { added: 3, skipped: 0, pledged: 1000 });
+    const b = await call("POST", "/api/import", { rows, roundups: true });
+    assert.deepEqual(b.data, { added: 0, skipped: 3, pledged: 0 });
+  } finally {
+    await app.close();
+  }
+});
+
+test("users can't see or touch each other's data", async () => {
+  const app = await start();
+  try {
+    const asha = await onboarded(app, "9876501234");
+    const ravi = await onboarded(app, "9123456780");
+    const goal = (await asha("GET", "/api/me")).data.goals[0];
+    assert.equal((await ravi("PATCH", `/api/goals/${goal.id}`, { name: "Mine now" })).status, 404);
+    const p = await asha("POST", "/api/payments", { kind: "p2p", payeeVpa: "x@ybl", amount: 100_00 });
+    assert.equal((await ravi("POST", `/api/payments/${p.data.id}/status`, { status: "success" })).status, 404);
+    assert.equal((await ravi("POST", "/api/sweeps", { goalId: goal.id })).status, 400);
+  } finally {
+    await app.close();
+  }
+});
+
+test("investments use real NAV maths; store and themes respect coins", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const search = await call("GET", "/api/funds/search?q=nifty%2050");
+    assert.equal(search.data.results[0].code, 999);
+    const fund = await call("GET", "/api/funds/999");
+    assert.ok(Math.abs(fund.data.returns.y1 - 0.1) < 1e-9);
+    const h = await call("POST", "/api/holdings", { schemeCode: 999, amount: 11_000_00, date: "2025-10-01" });
+    assert.equal(h.data.nav, 110);
+    const pf = await call("GET", "/api/portfolio");
+    assert.equal(pf.data.value, 12_100_00);
+    assert.equal((await call("POST", "/api/store/theme-gold")).status, 400, "level-locked");
+    assert.equal((await call("PATCH", "/api/me/settings", { theme: "sunset" })).status, 400, "not owned");
+    const me = (await call("GET", "/api/me")).data;
+    assert.equal(me.rewards.balance, 150, "first investment bonus");
+    assert.equal((await call("POST", "/api/store/freeze")).status, 400, "not enough coins");
+  } finally {
+    await app.close();
+  }
+});
+
+test("sample account is seeded, logged in and throwaway", async () => {
+  const app = await start();
+  try {
+    const call = app.client();
+    assert.equal((await call("POST", "/api/auth/demo", {})).status, 201);
+    const me = (await call("GET", "/api/me")).data;
+    assert.ok(me.user.demo);
+    assert.equal(me.user.phone, null);
+    assert.ok(me.goals.length >= 2);
+    assert.ok(me.pot.totalSwept > 0);
+    assert.equal(me.rewards.freshBadges.length, 0);
+    assert.equal(me.disputes.length, 1);
+  } finally {
+    await app.close();
+  }
+});
+
+test("data export and account deletion", async () => {
+  const app = await start();
+  try {
+    const call = await onboarded(app);
+    const ex = await call("GET", "/api/me/export");
+    assert.equal(ex.data.profile.phone, "9876501234");
+    assert.ok(!JSON.stringify(ex.data).includes("pin_hash"));
+    assert.equal((await call("DELETE", "/api/me")).status, 200);
+    assert.equal((await call("GET", "/api/me")).status, 401);
+    assert.equal((await app.client()("POST", "/api/auth/login", { phone: "9876501234", pin: "482913" })).status, 401);
+  } finally {
+    await app.close();
+  }
 });

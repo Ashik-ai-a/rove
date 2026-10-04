@@ -397,7 +397,8 @@ export function createService(db, { now = Date.now, random = () => randomInt(0, 
     const instrument = body.instrument === "card" ? "card" : "bank";
     let cardId = null;
     let billId = null;
-    let payeeVpa = vpa(body.payeeVpa, "payeeVpa", { optional: body.source === "manual" });
+    // Bills and card bills can fall back to the UPI ID saved on the bill or card.
+    let payeeVpa = vpa(body.payeeVpa, "payeeVpa", { optional: body.source === "manual" || body.kind === "bill" || body.kind === "card_bill" });
     let payeeName = str(body.payeeName, 80, "payeeName");
     const note = str(body.note, 50, "note");
     let category = CATEGORY_IDS.has(body.category) ? body.category : guessCategory(`${payeeName} ${note} ${payeeVpa}`);
@@ -421,11 +422,13 @@ export function createService(db, { now = Date.now, random = () => randomInt(0, 
       const bill = get("SELECT * FROM bills WHERE id = ? AND user_id = ? AND archived = 0", body.billId, userId);
       if (!bill) throw bad("Choose one of your bills", "billId");
       billId = bill.id;
+      if (!payeeVpa) payeeVpa = bill.payee_vpa;
       if (!payeeName) payeeName = bill.payee_name || bill.name;
       category = bill.type === "rent" ? "rent" : "bills";
     }
     if (!payeeName) payeeName = payeeVpa;
     const manual = body.source === "manual";
+    if (!manual && !payeeVpa) throw bad("Add a UPI ID to pay this from Rove, or log it as paid", "payeeVpa");
     if (manual && !payeeName) throw bad("Who did you pay?", "payeeName");
     const date = manual && body.date ? isoDate(body.date, "date") : today();
     if (date > today() || diffDays(today(), date) > 90) throw bad("Use a date in the last 90 days", "date");
@@ -814,9 +817,6 @@ export function createService(db, { now = Date.now, random = () => randomInt(0, 
     const awaiting = payments.filter((p) => ["initiated", "pending"].includes(p.status));
 
     // Rewards
-    const balance = coinBalance(userId);
-    const xp = xpOf(userId);
-    const level = levelFor(xp);
     const st = streak(userId);
     const challenges = weeklyChallenges(week).map((c) => {
       const inWeek = (d) => d >= week && d <= addDays(week, 6);
@@ -910,6 +910,11 @@ export function createService(db, { now = Date.now, random = () => randomInt(0, 
     for (const w of sweeps) byMonth[monthOf(w.date)] = (byMonth[monthOf(w.date)] ?? 0) + w.amount;
     const months = Object.keys(byMonth).sort().slice(-3);
     const avgMonthly = months.length ? Math.round(months.reduce((n, m) => n + byMonth[m], 0) / months.length) : 0;
+
+    // Read coins last: challenge awards above may have just added some.
+    const balance = coinBalance(userId);
+    const xp = xpOf(userId);
+    const level = levelFor(xp);
 
     const paydayDone = Boolean(get("SELECT id FROM pledges WHERE user_id = ? AND reason = 'payday' AND substr(date, 1, 7) = ?", userId, month));
     const scratch = all("SELECT id, reason, created_at FROM scratch_cards WHERE user_id = ? AND revealed = 0 ORDER BY id", userId);

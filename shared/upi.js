@@ -64,7 +64,8 @@ export function buildUpiLink({ vpa, name, amount, note, raw }) {
     params.set("cu", "INR");
     if (note) params.set("tn", note.slice(0, 50));
   }
-  return `upi://pay?${params.toString().replace(/\+/g, "%20")}`;
+  // Spaces as %20 and a literal "@": some UPI apps reject "+" or "%40" in the payee address.
+  return `upi://pay?${params.toString().replace(/\+/g, "%20").replace(/%40/g, "@")}`;
 }
 
 // iOS has no shared upi:// handler, so each app gets its own scheme with the same query.

@@ -12,14 +12,14 @@
     "start": "node server/index.js",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test tests/savings.test.js tests/connections.test.js tests/moneyPlan.test.js tests/api.test.js tests/currency.test.js tests/insightTools.test.js tests/upiQr.test.js tests/financialHealth.test.js",
+    "test": "node --test tests/money.test.js tests/api.test.js",
     "icons": "pwa-assets-generator",
     "dev:phone": "vite --host 0.0.0.0",
     "test:pwa": "playwright test --config playwright.pwa.config.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource/manrope": "^5.2.8",
+    "@fontsource/lato": "^5.3.0",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.468.0",
     "qrcode": "^1.5.4",
