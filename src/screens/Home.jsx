@@ -3,7 +3,7 @@ import { CATEGORIES, categoryOf, money } from "../../shared/money.js";
 import { billType } from "../../shared/bills.js";
 import { prettyDate } from "../../shared/dates.js";
 import { scoreBand } from "../../shared/rewards.js";
-import { Bar, Money, Ring } from "../ui.jsx";
+import { Bar, Emoji, Money, Ring } from "../ui.jsx";
 
 export function dueLabel(days) {
   if (days < 0) return `${-days} day${days === -1 ? "" : "s"} overdue`;
@@ -24,7 +24,7 @@ export function PaymentRow({ p, onClick }) {
   }[p.status];
   return (
     <button className="list-item" onClick={onClick}>
-      <span className="list-icon" aria-hidden="true">{cat.emoji}</span>
+      <span className="list-icon"><Emoji e={cat.emoji} size={24} /></span>
       <span className="grow" style={{ minWidth: 0 }}>
         <span className="list-title" style={{ display: "block" }}>{p.payee_name || p.payee_vpa}</span>
         <span className="list-sub" style={{ display: "block" }}>
@@ -150,7 +150,7 @@ export function Home({ data, open, setTab }) {
             ))}
           {paydayDue && (
             <button className="alert alert-good" style={{ border: 0, textAlign: "left", width: "100%" }} onClick={() => open("boost")}>
-              <span style={{ fontSize: 18 }}>💰</span>
+              <Emoji e="💰" size={20} />
               <span className="grow">
                 Payday! Pay yourself first: set aside <b>{money(pot.paydayAmount)}</b> before spending starts.
               </span>
@@ -171,7 +171,7 @@ export function Home({ data, open, setTab }) {
           <div className="list">
             {dueItems.map((d) => (
               <button key={d.key} className="list-item" onClick={d.onClick}>
-                <span className="list-icon">{d.emoji}</span>
+                <span className="list-icon"><Emoji e={d.emoji} size={24} /></span>
                 <span className="grow" style={{ minWidth: 0 }}>
                   <span className="list-title" style={{ display: "block" }}>{d.title}</span>
                   <span className={`list-sub ${d.days < 0 ? "bad" : d.days <= 2 ? "warn" : ""}`} style={{ display: "block" }}>{dueLabel(d.days)}</span>
@@ -189,7 +189,7 @@ export function Home({ data, open, setTab }) {
       <section className="card stack" aria-labelledby="week-h">
         <div className="row-between">
           <div className="row" style={{ gap: 10 }}>
-            <span className="flame" aria-hidden="true">🔥</span>
+            <Emoji e="🔥" size={30} />
             <div>
               <h2 className="h3" id="week-h">{rewards.streak.weeks ? `${rewards.streak.weeks}-week saving streak` : "Start a saving streak"}</h2>
               <p className="faint">{rewards.streak.activeThisWeek ? "This week is done ✓" : "Move savings once this week to keep it going"}</p>
@@ -243,7 +243,7 @@ export function Home({ data, open, setTab }) {
               return (
                 <div key={id} className="stack-sm">
                   <div className="row-between small">
-                    <span>{c.emoji} {c.label}</span>
+                    <span><Emoji e={c.emoji} size={16} /> {c.label}</span>
                     <b className="num">{money(v)}</b>
                   </div>
                   <Bar value={v / maxCat} label={c.label} />
@@ -252,7 +252,7 @@ export function Home({ data, open, setTab }) {
             })}
             {insights.smallCount >= 5 && (
               <p className="small muted">
-                💡 {insights.smallCount} payments under ₹200 added up to <b>{money(insights.smallTotal)}</b>. Small spends are where most money quietly goes — and where round-ups catch the most.
+                <Emoji e="💡" size={16} /> {insights.smallCount} payments under ₹200 added up to <b>{money(insights.smallTotal)}</b>. Small spends are where most money quietly goes — and where round-ups catch the most.
               </p>
             )}
           </div>

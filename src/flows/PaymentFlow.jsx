@@ -3,7 +3,7 @@ import { Landmark, CreditCard, Sparkles, ShieldCheck, AlertTriangle } from "luci
 import { CATEGORIES, cappedRoundUp, money, parseRupees } from "../../shared/money.js";
 import { isVpa } from "../../shared/upi.js";
 import { post } from "../api.js";
-import { Field, Money, Sheet, Switch, useAsync, useBurst, useToast, ErrorNote } from "../ui.jsx";
+import { Emoji, Field, Money, Sheet, Switch, useAsync, useBurst, useToast, ErrorNote } from "../ui.jsx";
 import { UpiHandoff } from "../components/UpiHandoff.jsx";
 
 const TITLES = { merchant: "Pay", p2p: "Send money", bill: "Pay bill", card_bill: "Pay card bill" };
@@ -220,7 +220,7 @@ export function PaymentFlow({ data, preset = {}, onClose, onDone, manual: startM
             <div className="chips">
               {CATEGORIES.filter((c) => c.id !== "card").map((c) => (
                 <button type="button" key={c.id} className="chip" aria-pressed={category === c.id} onClick={() => setCategory(category === c.id ? null : c.id)}>
-                  {c.emoji} {c.label}
+                  <Emoji e={c.emoji} size={18} /> {c.label}
                 </button>
               ))}
             </div>
@@ -278,7 +278,7 @@ function Done({ result, amount, payee, kind, onClose }) {
   if (s === "debited_failed") {
     return (
       <div className="stack" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 44 }}>🛟</div>
+        <div><Emoji e="🛟" size={64} /></div>
         <h3 className="h2">We'll help you get it back</h3>
         <p className="muted">
           Under RBI rules your bank must reverse a failed UPI debit by the next day, and pay you ₹100 for every day it's late. Rove is now tracking this in <b>Failed payments</b> with what to do at each step.
@@ -290,7 +290,7 @@ function Done({ result, amount, payee, kind, onClose }) {
   if (s === "failed") {
     return (
       <div className="stack" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 44 }}>🙅</div>
+        <div><Emoji e="🙅" size={64} /></div>
         <h3 className="h2">Marked as not paid</h3>
         <p className="muted">No round-up was added. You can try again whenever you're ready.</p>
         <button className="btn btn-primary btn-block" onClick={onClose}>Done</button>
@@ -300,7 +300,7 @@ function Done({ result, amount, payee, kind, onClose }) {
   if (s === "pending") {
     return (
       <div className="stack" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 44 }}>⏳</div>
+        <div><Emoji e="⏳" size={64} /></div>
         <h3 className="h2">Saved as pending</h3>
         <p className="muted">It's waiting on your Home screen. Update it once your UPI app shows the final status.</p>
         <button className="btn btn-primary btn-block" onClick={onClose}>Done</button>
@@ -309,7 +309,7 @@ function Done({ result, amount, payee, kind, onClose }) {
   }
   return (
     <div className="stack" style={{ textAlign: "center" }}>
-      <div style={{ fontSize: 48 }}>✅</div>
+      <div><Emoji e="✅" size={64} /></div>
       <h3 className="h2">
         <Money value={amount} exact={amount % 100 !== 0} /> {kind === "card_bill" ? "paid to your card" : `to ${payee}`}
       </h3>

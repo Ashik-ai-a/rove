@@ -3,7 +3,7 @@ import { ArrowRight, Info } from "lucide-react";
 import { money } from "../../shared/money.js";
 import { buildUpiLink } from "../../shared/upi.js";
 import { post } from "../api.js";
-import { Money, Sheet, useAsync, useBurst, useToast, ErrorNote } from "../ui.jsx";
+import { Emoji, Money, Sheet, useAsync, useBurst, useToast, ErrorNote } from "../ui.jsx";
 import { UpiHandoff } from "../components/UpiHandoff.jsx";
 
 const REASONS = { roundup: "Round-ups", payday: "Payday saving", manual: "Extra you added" };
@@ -56,12 +56,12 @@ export function SweepFlow({ data, onClose, onDone, onOpenSettings }) {
     return (
       <Sheet title="" onClose={onClose}>
         <div className="stack" style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 52 }}>🎉</div>
+          <div><Emoji e="🎉" size={72} /></div>
           <h3 className="h1 num">{money(done.amount, done.amount % 100 !== 0)}</h3>
           <p className="muted">is now in your savings account. That's real money, working for future you.</p>
           <div className="row" style={{ justifyContent: "center", gap: 8 }}>
             {done.coins > 0 && <span className="tag tag-gold"><i className="coin" /> +{done.coins} coins</span>}
-            {done.streak > 0 && <span className="tag tag-accent">🔥 {done.streak}-week streak</span>}
+            {done.streak > 0 && <span className="tag tag-accent"><Emoji e="🔥" size={14} /> {done.streak}-week streak</span>}
           </div>
           <p className="faint">A scratch card is waiting for you in Rewards.</p>
           <button className="btn btn-primary btn-block" onClick={onClose}>Lovely</button>
@@ -110,7 +110,7 @@ export function SweepFlow({ data, onClose, onDone, onOpenSettings }) {
           <div className="chips">
             {goals.map((g) => (
               <button key={g.id} className="chip" aria-pressed={goalId === g.id} onClick={() => setGoalId(g.id)}>
-                {g.emoji} {g.name}
+                <Emoji e={g.emoji} size={18} /> {g.name}
               </button>
             ))}
           </div>

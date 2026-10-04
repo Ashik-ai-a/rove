@@ -4,7 +4,7 @@ import { CATEGORIES, money } from "../../shared/money.js";
 import { prettyDate } from "../../shared/dates.js";
 import { ESCALATION, COMPENSATION_PER_DAY } from "../../shared/disputes.js";
 import { patch, post } from "../api.js";
-import { Empty, Sheet, useAsync, useToast } from "../ui.jsx";
+import { Emoji, Empty, Sheet, useAsync, useToast } from "../ui.jsx";
 import { PaymentRow } from "../screens/Home.jsx";
 
 const STATUS = {
@@ -64,7 +64,7 @@ export function PaymentDetail({ data, id, onClose, refresh }) {
             <div className="chips">
               {CATEGORIES.filter((c) => c.id !== "card").map((c) => (
                 <button key={c.id} className="chip" aria-pressed={p.category === c.id} disabled={busy} onClick={() => setCategory(c.id)}>
-                  {c.emoji} {c.label}
+                  <Emoji e={c.emoji} size={18} /> {c.label}
                 </button>
               ))}
             </div>
@@ -90,7 +90,7 @@ export function PaymentDetail({ data, id, onClose, refresh }) {
           </div>
         )}
 
-        {p.status === "debited_failed" && dispute && <DisputeTracker p={p} d={dispute} busy={busy} onRefunded={() => setStatus("refunded", "Refund recorded. Nice work chasing it 🎉")} onWentThrough={() => setStatus("success", "Marked as successful")} />}
+        {p.status === "debited_failed" && dispute && <DisputeTracker p={p} d={dispute} busy={busy} onRefunded={() => setStatus("refunded", "Refund recorded. Nice work chasing it.")} onWentThrough={() => setStatus("success", "Marked as successful")} />}
 
         {p.status === "success" && (
           <button className="link-btn" style={{ color: "var(--bad)" }} disabled={busy} onClick={() => setStatus("failed", "Corrected to failed")}>

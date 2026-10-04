@@ -4,7 +4,7 @@ import { money, moneyCompact } from "../../shared/money.js";
 import { prettyDate } from "../../shared/dates.js";
 import { FUND_CATEGORIES, futureValue, realValue } from "../../shared/returns.js";
 import { api } from "../api.js";
-import { Bar, Empty, Money, Seg, Spinner } from "../ui.jsx";
+import { Bar, Emoji, Empty, Money, Seg, Spinner } from "../ui.jsx";
 
 export function Grow({ data, open }) {
   const { goals, pot, settings } = data;
@@ -53,7 +53,7 @@ export function Grow({ data, open }) {
           return (
             <button key={g.id} className="card stack-sm" style={{ textAlign: "left" }} onClick={() => open("goal", { id: g.id })}>
               <div className="row">
-                <span className="goal-emoji" aria-hidden="true">{g.emoji}</span>
+                <span className="goal-emoji"><Emoji e={g.emoji} size={30} /></span>
                 <span className="grow" style={{ minWidth: 0 }}>
                   <span className="list-title" style={{ display: "block" }}>
                     {g.name} {settings.defaultGoalId === g.id && <Star size={13} fill="currentColor" style={{ color: "var(--gold)", verticalAlign: "-1px" }} aria-label="Default goal" />}
@@ -84,7 +84,7 @@ export function Grow({ data, open }) {
           <div className="list">
             {portfolio.holdings.map((h) => (
               <button key={h.id} className="list-item" onClick={() => open("holding", { holding: h })}>
-                <span className="list-icon">{h.gain == null ? "📈" : h.gain >= 0 ? <TrendingUp size={20} color="var(--good)" /> : <TrendingDown size={20} color="var(--bad)" />}</span>
+                <span className="list-icon">{h.gain == null ? <Emoji e="📈" size={24} /> : h.gain >= 0 ? <TrendingUp size={20} color="var(--good)" /> : <TrendingDown size={20} color="var(--bad)" />}</span>
                 <span className="grow" style={{ minWidth: 0 }}>
                   <span className="list-title" style={{ display: "block", whiteSpace: "normal", fontSize: 14 }}>{h.name}</span>
                   <span className="list-sub" style={{ display: "block" }}>
@@ -135,7 +135,7 @@ export function Grow({ data, open }) {
               const goal = goals.find((g) => g.id === w.goal_id);
               return (
                 <div key={w.id} className="list-item">
-                  <span className="list-icon">{goal?.emoji ?? "🏦"}</span>
+                  <span className="list-icon"><Emoji e={goal?.emoji ?? "🏦"} size={24} /></span>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="list-title" style={{ display: "block" }}>To {w.dest_name}</span>
                     <span className="list-sub" style={{ display: "block" }}>

@@ -5,7 +5,7 @@ import { money, paiseToRupeeString, parseRupees } from "../../shared/money.js";
 import { lastMonthly, prettyDate } from "../../shared/dates.js";
 import { isVpa } from "../../shared/upi.js";
 import { patch, post, put } from "../api.js";
-import { Field, RupeeInput, Seg, Sheet, useAsync, useToast, ErrorNote } from "../ui.jsx";
+import { Emoji, Field, RupeeInput, Seg, Sheet, useAsync, useToast, ErrorNote } from "../ui.jsx";
 import { Scanner } from "../components/Scanner.jsx";
 import { billPreset, dueLabel } from "../screens/Home.jsx";
 
@@ -59,7 +59,7 @@ export function BillForm({ data, id, onClose, refresh }) {
         <div className="chips">
           {BILL_TYPES.map((t) => (
             <button type="button" key={t.id} className="chip" aria-pressed={type === t.id} onClick={() => { setType(t.id); if (!name || BILL_TYPES.some((x) => x.label === name)) setName(t.label); }}>
-              {t.emoji} {t.label}
+              <Emoji e={t.emoji} size={18} /> {t.label}
             </button>
           ))}
         </div>
@@ -113,7 +113,7 @@ export function BillDetail({ data, id, onClose, open, refresh }) {
       onClose();
     }).catch((e) => toast(e.message, "bad"));
   return (
-    <Sheet title={`${billType(b.type).emoji} ${b.name}`} onClose={onClose}>
+    <Sheet title={<><Emoji e={billType(b.type).emoji} size={22} /> {b.name}</>} onClose={onClose}>
       <div className="stack">
         <div className="card-flat stack-sm">
           <div className="kv"><span>Status</span><span>{b.status.state === "paid" ? "Paid for this cycle ✓" : dueLabel(b.status.daysLeft)}</span></div>
@@ -269,6 +269,8 @@ export function StatementForm({ data, id, onClose, refresh }) {
   );
 }
 
+const GOAL_ICONS = ["🛟", "🌴", "✈️", "🏖️", "🏠", "🏡", "🚗", "🛵", "🏍️", "📱", "💻", "📷", "🎓", "💍", "👶", "🎁", "🎂", "🪔", "💎", "👑", "🪙", "💰", "🌍", "🐶", "🎸", "🎮", "⚽", "🧘", "🩺", "💼", "🎯", "⭐"];
+
 const GOAL_KINDS = [
   { kind: "emergency", emoji: "🛟", label: "Emergency" },
   { kind: "travel", emoji: "🌴", label: "Travel" },
@@ -337,7 +339,7 @@ export function GoalSheet({ data, id, onClose, refresh }) {
               {(p) => (
                 <select {...p} className="select" value={toGoal} onChange={(e) => setToGoal(e.target.value)}>
                   <option value="">I spent / withdrew it</option>
-                  {others.map((g) => <option key={g.id} value={g.id}>Move to {g.emoji} {g.name}</option>)}
+                  {others.map((g) => <option key={g.id} value={g.id}>Move to {g.name}</option>)}
                 </select>
               )}
             </Field>
@@ -351,7 +353,7 @@ export function GoalSheet({ data, id, onClose, refresh }) {
   }
 
   return (
-    <Sheet title={goal ? `${goal.emoji} ${goal.name}` : "New goal"} onClose={onClose}>
+    <Sheet title={goal ? <><Emoji e={goal.emoji} size={22} /> {goal.name}</> : "New goal"} onClose={onClose}>
       <form className="stack" onSubmit={save}>
         {goal && (
           <div className="card-flat stack-sm">
@@ -366,14 +368,21 @@ export function GoalSheet({ data, id, onClose, refresh }) {
           <div className="chips">
             {GOAL_KINDS.map((g) => (
               <button type="button" key={g.kind} className="chip" aria-pressed={kind === g.kind} onClick={() => { setKind(g.kind); setEmoji(g.emoji); }}>
-                {g.emoji} {g.label}
+                <Emoji e={g.emoji} size={18} /> {g.label}
               </button>
             ))}
           </div>
         )}
-        <div className="row">
-          <Field label="Icon">{(p) => <input {...p} className="input" style={{ width: 64, textAlign: "center", fontSize: 22 }} value={emoji} onChange={(e) => setEmoji([...e.target.value].slice(-2).join(""))} />}</Field>
-          <div className="grow"><Field label="Name">{(p) => <input {...p} className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Goa with friends" />}</Field></div>
+        <Field label="Name">{(p) => <input {...p} className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Goa with friends" />}</Field>
+        <div className="stack-sm">
+          <span className="h3" style={{ fontSize: 14 }}>Icon</span>
+          <div className="emoji-grid" role="radiogroup" aria-label="Goal icon">
+            {GOAL_ICONS.map((e) => (
+              <button type="button" key={e} role="radio" aria-checked={emoji === e} onClick={() => setEmoji(e)}>
+                <Emoji e={e} size={30} />
+              </button>
+            ))}
+          </div>
         </div>
         <Field label="Target">{(p) => <RupeeInput {...p} value={target} onChange={setTarget} />}</Field>
         <ErrorNote error={error} />

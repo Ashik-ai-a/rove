@@ -2,7 +2,7 @@ import { ScanLine, AtSign, Plus, FileUp, PenLine, LifeBuoy, ChevronRight } from 
 import { money } from "../../shared/money.js";
 import { billType } from "../../shared/bills.js";
 import { prettyDate } from "../../shared/dates.js";
-import { Empty } from "../ui.jsx";
+import { Emoji, Empty } from "../ui.jsx";
 import { billPreset, dueLabel } from "./Home.jsx";
 
 const STATE_TAG = {
@@ -70,7 +70,7 @@ export function Pay({ data, open }) {
               const [tone, label] = STATE_TAG[b.status.state];
               return (
                 <button key={b.id} className="list-item" onClick={() => open("billDetail", { id: b.id })}>
-                  <span className="list-icon">{billType(b.type).emoji}</span>
+                  <span className="list-icon"><Emoji e={billType(b.type).emoji} size={24} /></span>
                   <span className="grow" style={{ minWidth: 0 }}>
                     <span className="list-title" style={{ display: "block" }}>{b.name}</span>
                     <span className="list-sub" style={{ display: "block" }}>

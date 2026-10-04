@@ -1,6 +1,6 @@
 {
-  "name": "rove-prototype",
-  "version": "0.1.0",
+  "name": "rove",
+  "version": "2.0.0",
   "private": true,
   "overrides": {
     "sharp": "^0.35.4"
@@ -14,8 +14,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/money.test.js tests/api.test.js",
     "icons": "pwa-assets-generator",
-    "dev:phone": "vite --host 0.0.0.0",
-    "test:pwa": "playwright test --config playwright.pwa.config.js",
+    "dev:phone": "node scripts/dev.js --host 0.0.0.0",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -28,6 +27,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
+    "@iconify-json/fluent-emoji": "^1.2.7",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@playwright/test": "^1.56.0",
     "@vite-pwa/assets-generator": "^1.0.2",
     "@vitejs/plugin-react": "^4.5.0",

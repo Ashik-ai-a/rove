@@ -217,6 +217,30 @@ p {
   font-size: 14px;
   border: 0;
 }
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+}
+.emoji-grid button {
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.emoji-grid button[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.emoji {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex: none;
+  user-select: none;
+}
 .coin {
   width: 18px;
   height: 18px;

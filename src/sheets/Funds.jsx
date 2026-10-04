@@ -184,7 +184,7 @@ function FundDetail({ data, code, onBack, onClose, refresh }) {
                   {(p) => (
                     <select {...p} className="select" value={goalId} onChange={(e) => setGoalId(e.target.value)}>
                       <option value="">None</option>
-                      {data.goals.map((g) => <option key={g.id} value={g.id}>{g.emoji} {g.name}</option>)}
+                      {data.goals.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                     </select>
                   )}
                 </Field>

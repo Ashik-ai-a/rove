@@ -2,7 +2,7 @@ import { Plus, ShieldCheck, FileText, Pencil, AlertTriangle } from "lucide-react
 import { money } from "../../shared/money.js";
 import { addDays, nextMonthly, prettyDate } from "../../shared/dates.js";
 import { utilizationBand } from "../../shared/cards.js";
-import { Bar, Empty, Money, Ring } from "../ui.jsx";
+import { Bar, Emoji, Money, Ring } from "../ui.jsx";
 import { dueLabel } from "./Home.jsx";
 
 const STATE = {
@@ -45,7 +45,7 @@ export function Cards({ data, open }) {
             ["📉", "Utilization kept healthy", "Staying under 30% of your limit is good for your credit score. Rove watches it for you."],
           ].map(([e, t, b]) => (
             <div key={t} className="row" style={{ alignItems: "flex-start" }}>
-              <span className="list-icon">{e}</span>
+              <span className="list-icon"><Emoji e={e} size={26} /></span>
               <span className="stack-sm grow"><b>{t}</b><span className="small muted">{b}</span></span>
             </div>
           ))}

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { X, AlertCircle, CheckCircle2 } from "lucide-react";
 import { money } from "../shared/money.js";
+import EMOJI from "./emoji/names.js";
 
 // ---------- toasts ----------
 const ToastCtx = createContext(() => {});
@@ -197,6 +198,31 @@ export function Ring({ value, size = 64, stroke = 7, color = "var(--accent)", tr
   );
 }
 
+/** Fluent Emoji artwork, identical on every phone. Unknown emoji fall back to the system font. */
+export function Emoji({ e, size = 20, label }) {
+  const name = e ? EMOJI[e.replace(/️/g, "")] : null;
+  if (!name) {
+    return (
+      <span className="emoji" style={{ fontSize: size * 0.9, lineHeight: 1 }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>
+        {e}
+      </span>
+    );
+  }
+  return (
+    <img
+      className="emoji"
+      src={`/emoji/${name}.svg`}
+      width={size}
+      height={size}
+      alt={label ?? ""}
+      aria-hidden={label ? undefined : "true"}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+  );
+}
+
 export function Coin({ size = 18 }) {
   return <i className="coin" style={{ width: size, height: size }} aria-hidden="true" />;
 }
@@ -204,9 +230,7 @@ export function Coin({ size = 18 }) {
 export function Empty({ emoji, title, children }) {
   return (
     <div className="empty">
-      <div className="empty-emoji" aria-hidden="true">
-        {emoji}
-      </div>
+      <Emoji e={emoji} size={52} />
       <b>{title}</b>
       {children && <div className="small">{children}</div>}
     </div>

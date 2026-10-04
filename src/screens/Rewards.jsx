@@ -1,7 +1,7 @@
 import { Lock, Snowflake } from "lucide-react";
 import { BADGES, COIN_RULES, LEVELS, SCRATCH_TABLE, STORE } from "../../shared/rewards.js";
 import { patch, post } from "../api.js";
-import { Bar, Coin, useAsync, useToast } from "../ui.jsx";
+import { Bar, Coin, Emoji, useAsync, useToast } from "../ui.jsx";
 
 const EARN = [
   ["Move savings", `${COIN_RULES.sweepPer10} coin per ₹10 moved + a scratch card`],
@@ -37,7 +37,7 @@ export function Rewards({ data, refresh, open }) {
   const freeze = () =>
     run(async () => {
       await post("/streak/freeze");
-      toast("Streak protected ❄️");
+      toast("Streak protected");
       await refresh();
     }).catch((e) => toast(e.message, "bad"));
 
@@ -64,7 +64,7 @@ export function Rewards({ data, refresh, open }) {
 
       {rewards.scratch.length > 0 && (
         <button className="card row" style={{ textAlign: "left", borderColor: "var(--gold)" }} onClick={() => open("scratch", { id: rewards.scratch[0].id })}>
-          <span style={{ fontSize: 34 }} aria-hidden="true">🎟️</span>
+          <Emoji e="🎟️" size={44} />
           <span className="grow">
             <b>{rewards.scratch.length} scratch card{rewards.scratch.length > 1 ? "s" : ""} waiting</b>
             <br />
@@ -76,7 +76,7 @@ export function Rewards({ data, refresh, open }) {
       <section className="card stack">
         <div className="row-between">
           <div className="row">
-            <span style={{ fontSize: 30 }} aria-hidden="true">🔥</span>
+            <Emoji e="🔥" size={40} />
             <div>
               <h2 className="h2 num">{streak.weeks} week{streak.weeks === 1 ? "" : "s"}</h2>
               <p className="faint">{streak.activeThisWeek ? "Saved this week ✓" : "Move savings this week to keep it alive"}</p>
@@ -98,7 +98,7 @@ export function Rewards({ data, refresh, open }) {
           {rewards.challenges.map((c) => (
             <div key={c.id} className="list-item" style={{ display: "grid", gap: 8 }}>
               <div className="row-between">
-                <b className="small">{c.done ? "✅ " : ""}{c.title}</b>
+                <b className="small">{c.done ? <><Emoji e="✅" size={15} /> </> : ""}{c.title}</b>
                 <span className="tag tag-gold"><Coin size={12} /> {c.coins}</span>
               </div>
               {c.applicable ? (
@@ -118,7 +118,7 @@ export function Rewards({ data, refresh, open }) {
             const has = rewards.badges.includes(b.id);
             return (
               <div key={b.id} className="badge" data-locked={!has} title={b.blurb}>
-                <span className="badge-emoji" aria-hidden="true">{b.emoji}</span>
+                <Emoji e={b.emoji} size={44} />
                 <b className="small">{b.name}</b>
                 <span className="faint" style={{ fontSize: 11.5 }}>{b.blurb}</span>
                 <span className="sr-only">{has ? "Earned" : "Locked"}</span>
@@ -138,7 +138,7 @@ export function Rewards({ data, refresh, open }) {
             const has = isTheme && owned.has(item.id);
             return (
               <div key={item.id} className="list-item">
-                <span className="list-icon">{item.id === "freeze" ? "❄️" : "🎨"}</span>
+                <span className="list-icon"><Emoji e={item.id === "freeze" ? "❄️" : "🎨"} size={24} /></span>
                 <span className="grow" style={{ minWidth: 0 }}>
                   <span className="list-title" style={{ display: "block" }}>{item.name}</span>
                   <span className="list-sub" style={{ display: "block", whiteSpace: "normal" }}>

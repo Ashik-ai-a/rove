@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ShieldCheck, Lock, Sparkles, ArrowRight } from "lucide-react";
 import { post } from "../api.js";
-import { Field, Seg, useAsync, ErrorNote } from "../ui.jsx";
+import { Emoji, Field, Seg, useAsync, ErrorNote } from "../ui.jsx";
 
 const PAINS = [
   {
@@ -167,7 +167,7 @@ export function Landing({ onSignedIn }) {
         <div className="pains">
           {PAINS.map((p) => (
             <div key={p.title} className="pain">
-              <span style={{ fontSize: 28 }}>{p.emoji}</span>
+              <Emoji e={p.emoji} size={40} />
               <b>{p.title}</b>
               <span className="small muted">{p.body}</span>
             </div>

@@ -5,7 +5,7 @@ import { scoreBand } from "../../shared/rewards.js";
 import { parseStatement } from "../../shared/statement.js";
 import { isVpa } from "../../shared/upi.js";
 import { del, patch, post } from "../api.js";
-import { Bar, Field, Ring, RupeeInput, Seg, Sheet, Switch, useAsync, useToast, ErrorNote } from "../ui.jsx";
+import { Bar, Emoji, Field, Ring, RupeeInput, Seg, Sheet, Switch, useAsync, useToast, ErrorNote } from "../ui.jsx";
 
 export function Profile({ data, open, onClose, onSignedOut }) {
   const { user } = data;
@@ -277,7 +277,7 @@ export function ImportSheet({ onClose, refresh }) {
     <Sheet title="Import a bank statement" onClose={onClose}>
       {result ? (
         <div className="stack" style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 44 }}>📥</div>
+          <div><Emoji e="📥" size={64} /></div>
           <h3 className="h2">{result.added} payments imported</h3>
           {result.skipped > 0 && <p className="muted small">{result.skipped} were already in Rove and skipped.</p>}
           {result.pledged > 0 && <p className="good"><b>+{money(result.pledged, true)}</b> in round-ups set aside</p>}

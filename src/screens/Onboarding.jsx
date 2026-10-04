@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Landmark, Smartphone, PiggyBank, Trophy } from "
 import { money, parseRupees, roundUp } from "../../shared/money.js";
 import { isVpa } from "../../shared/upi.js";
 import { post } from "../api.js";
-import { Field, RupeeInput, Seg, useAsync, ErrorNote } from "../ui.jsx";
+import { Emoji, Field, RupeeInput, Seg, useAsync, ErrorNote } from "../ui.jsx";
 
 const GOAL_TEMPLATES = [
   { kind: "emergency", emoji: "🛟", name: "Emergency fund", target: 100_000 },
@@ -54,7 +54,7 @@ export function Onboarding({ data, onDone }) {
       body: (
         <div className="stack-lg">
           <div className="stack-sm">
-            <p className="eyebrow">Hi {data.user.name} 👋</p>
+            <p className="eyebrow">Hi {data.user.name} <Emoji e="👋" size={16} /></p>
             <h1 className="h1">Here's the honest deal.</h1>
           </div>
           <div className="stack">
@@ -184,7 +184,7 @@ export function Onboarding({ data, onDone }) {
                   setTarget(String(g.target));
                 }}
               >
-                {g.emoji} {g.name}
+                <Emoji e={g.emoji} size={18} /> {g.name}
               </button>
             ))}
           </div>

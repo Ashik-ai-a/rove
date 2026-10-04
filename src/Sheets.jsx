@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { badgeById } from "../shared/rewards.js";
-import { Sheet, useBurst } from "./ui.jsx";
+import { Emoji, Sheet, useBurst } from "./ui.jsx";
 import { Scanner } from "./components/Scanner.jsx";
 import { ScratchSheet } from "./components/ScratchCard.jsx";
 import { PaymentFlow } from "./flows/PaymentFlow.jsx";
@@ -46,7 +46,7 @@ function BadgeSheet({ ids, onClose }) {
         <p className="eyebrow">New badge{badges.length > 1 ? "s" : ""} earned</p>
         {badges.map((b) => (
           <div key={b.id} className="stack-sm">
-            <div style={{ fontSize: 64 }} aria-hidden="true">{b.emoji}</div>
+            <div><Emoji e={b.emoji} size={88} /></div>
             <h3 className="h1">{b.name}</h3>
             <p className="muted">{b.blurb}</p>
           </div>
