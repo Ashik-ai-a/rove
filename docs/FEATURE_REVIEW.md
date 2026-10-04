@@ -1,0 +1,63 @@
+# Feature Wishlist Review
+
+This is a focused decision record for the API and feature wishlist, based on the current source and public-source research on 9 September 2026. It supplements, rather than rewrites, the historical [strategy](STRATEGY.md). Rove remains a phone-first, private money-planning and simulated-saving prototype, not a financial service. Useful, explainable features matter more than API count.
+
+## Status Matrix
+
+"Implemented" means present in source, not tested or production-certified by this documentation pass. "Adapted" means the narrower version below is implemented, not the original wishlist promise.
+
+| Proposal | Status | Current scope or decision |
+| --- | --- | --- |
+| Public IFSC lookup | Implemented | Existing consented branch-directory lookup, not account verification or a new bank-data import. |
+| Travel currency conversion | Adapted | `src/TravelCurrency.jsx` and `server/currency.js`: opt-in Frankfurter daily reference conversion in trip goals, not live FX or foreign-currency holdings. |
+| Monthly recap/share card | Adapted | `MonthlyRecap` in `src/InsightTools.jsx`, calculated by `src/insightTools.js`: local PNG of recorded monthly contribution statistics. Amounts hidden by default; no name or goal details, even when amounts are enabled. |
+| Bill calendar | Adapted | `BillCalendar`: user-entered `moneyPlan.commitments`, all unpaid. Overdue/today/upcoming are relative to the demo date, never fabricated paid statuses. |
+| Emergency fund calculator | Adapted | `EmergencyCalculator` and `emergencyTarget`: entered monthly essentials multiplied by a user-chosen whole number of months, 1-12. Explicit choice can create a simulated target goal. |
+| Weekly habits | Adapted | `WeeklyHabits` and `weeklySavingDays`: actual seven-calendar-day window ending on the demo date, derived from the demo ledger, not a decorative or verified real-world streak. |
+| Spending breakdown | Adapted | `src/StatementBreakdown.jsx`: local debit-category filtering across the whole imported CSV, not a monthly trend or population benchmark. |
+| Gold prices | Deferred | No gold API, retail valuation, purchase or investment feature built. A working spot endpoint alone does not justify adding one. |
+| Weather and pincode lookup | Deferred | Not built; neither is needed for core money planning. No location or IP-geolocation collection should be added for these ideas. |
+| Bulk bank repository | Deferred | No dataset import built; endpoint, provenance, maintenance and licence need verification. Existing IFSC lookup is separate. |
+| External search, history and news feeds | Deferred | Not built; no new feed is needed merely to increase API count. Existing local transaction history is not an external history integration. |
+| Live community activity | Deferred | Needs a real backend, consent, moderation and privacy/abuse controls; no live community service exists. |
+| Financial-health/credit-style score, punitive streaks, invented anonymous activity | Rejected | Demo balances and incomplete ledger records cannot establish creditworthiness, financial health, peer ranking or real social proof. No spending-to-save prompts. |
+| Unsupported tax, return and national-saving claims | Rejected | Use the corrections below, not persuasive but misleading numbers or regulator endorsements. |
+
+## Implemented Boundaries
+
+- **Currency:** Trip goals default to INR. Goa and other domestic trips need no conversion or request; selecting a foreign currency and pressing the lookup button is an optional overseas-budget reference. Only the currency pair goes to Rove's server, never the goal name, target or saved amount. Arithmetic stays on the device and never changes the rupee goal. The UI guidance does not automatically determine whether a destination is overseas.
+- **Currency provenance:** `GET /api/currency/:from/:to` accepts only INR, USD, EUR, GBP, JPY, THB, SGD, AUD and CAD. The response carries `source`, `rateDate` (the source date, not a field named `sourceDate`), `fetchedAt`, `cached`, `stale` and a disclaimer. Daily reference data is not a live or executable quote; fees and spreads are excluded. See the [integration contract](INTEGRATIONS.md#currency-reference).
+- **Recap:** Positive settled contributions in the demo month through the demo date are counted; future and reversed savings are excluded. Gross contributions are a flow, not a balance, investment return or net saving after withdrawals. Settled withdrawals are shown separately. Canvas draws only allowlisted statistics, with a visible demo/incomplete-records note in both preview and PNG. No DOM screenshot, profile capture, upload or sharing service is used; browser download support still matters.
+- **Bills:** The selected month shows all entered commitments in that month, including those beyond the money planner's next-income horizon. Earlier unpaid overdue entries get a count and a prompt to browse earlier months. The calendar does not discover bills, mark them paid, schedule payments or verify them with a bank. No entries means an honest empty state.
+- **Emergency target:** Three months is an editable starting value, not a recommendation. Essentials must be positive, months must be an integer from 1 to 12, and the calculated target cannot exceed Rs 1 crore. Inputs stay in the calculator; only the explicit goal action passes the target to the app. The current app creates a zero-saved "Room to breathe" demo goal with a date one year after the demo date, not an affordability assessment or funded reserve.
+- **Weekly activity:** The seven UTC calendar days include the demo date and exclude future activity, reversed savings and withdrawals. Missing records mean "None recorded", not failure. No fire/streak penalty, missed-day backfill or moral judgment is justified by incomplete sample history.
+- **Statements:** Categories are keyword estimates. Category totals and filtering cover the full imported file, not just a selected month; the breakdown shows the first 20 matching debit entries and points to the full statement below. Credits are not spending or verified salary. Rows remain in the Connections component session and are discarded on close or explicit deletion; no upload or population comparison is involved.
+
+## API Research
+
+Endpoint observations below are point-in-time research, not uptime, licensing, freshness or Rove integration-test guarantees. A response timestamp must be checked rather than treating "latest" or "fresh" as proof of current data.
+
+| Candidate | Evidence and correction | Decision |
+| --- | --- | --- |
+| XAUS | [Spot endpoint](https://xaus.com/api/v1/spot) returned USD per troy ounce with `updated_at`/`price_as_of` timestamps. [INR/gram query](https://xaus.com/api/v1/spot?currency=INR&unit=gram) also returned the requested units. This is indicative spot, not an Indian retail jewellery quote: taxes, making charges, dealer spreads and purity adjustments are not a retail price model. [Docs](https://xaus.com/api) describe reasonable free use and contact for high-volume commercial use above 10,000 requests/day, not blanket licensing clearance; inspect price and FX freshness separately. | Deferred, not broken and not integrated. |
+| ExchangeRate.fun | Proposed `https://api.exchangerate.fun/v1/latest?base=INR` returned 404. The working endpoint is [latest?base=INR](https://api.exchangerate.fun/latest?base=INR). [Docs](https://exchangerate.fun/docs) claim hourly updates and free personal/commercial use, but their sample/schema says `date` while the observed response has a numeric `timestamp`. Those claims are not an independently verified cadence or SLA. | Not selected; do not describe the entire provider as unavailable. |
+| Frankfurter | [v1 docs](https://frankfurter.dev/v1/) identify ECB reference rates for the latest working day, updated daily around 16:00 CET. [Current docs/FAQ](https://frankfurter.dev/) say keyless and free commercial use subject to underlying providers' terms; v1 continues despite v2 superseding it. No SLA has been established for Rove. | Selected v1 for transparent daily references, not v2 blended data or live FX. |
+| Open-Meteo | [Terms](https://open-meteo.com/en/terms) restrict the free hosted API to non-commercial use and explicitly classify advertising/subscription apps as commercial. The data's CC-BY licence does not override hosted-service access terms; commercial use needs the appropriate paid service or separately reviewed hosting/licensing. | Deferred; do not assume a future sponsored Rove qualifies for free hosting. |
+| Postal pincode | [Public 560001 endpoint](https://api.postalpincode.in/pincode/560001) returned post-office records. Commercial terms/licence were not verified. Directory success does not verify a user's address or justify collecting location. | Deferred; no location feature needed. |
+| Proposed bank repository | Supplied research reports the proposed root-file URL returned 404 while per-bank data files exist. The exact repository/file and licence were not independently verified in this pass; do not invent a replacement URL or infer commercial permission from public availability. | No import; retain the bounded existing IFSC lookup. |
+
+## Financial Corrections
+
+- **Section 80C:** Rs 1.5 lakh is a deduction from taxable income under the old regime, subject to eligibility and the combined 80C/80CCC/80CCD(1) limit, not Rs 1.5 lakh of tax saved. Actual tax impact depends on the taxpayer and applicable regime/year. The [Income Tax Department's AY 2026-27 guidance](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1) is the reference, not a promise that an ordinary Rove goal qualifies.
+- **Compounding:** Rs 1,000 deposited at each month-end for 20 years at a hypothetical 8% nominal annual rate compounded monthly gives `1000 * ((1 + 0.08 / 12)^240 - 1) / (0.08 / 12)`, approximately **Rs 5,89,020**, not Rs 15 lakh. Contributions total Rs 2,40,000. This illustrative arithmetic excludes tax, fees and inflation and does not promise an investment return; no such investment product is built.
+- **National comparison:** Do not say an Indian individual saves 22% without a matching, reliable individual-level source and denominator. Household/macroeconomic saving flows, asset stocks, GDP ratios and personal income saving rates are different measures; none supplies a valid benchmark for an incomplete demo ledger.
+- **Emergency authority:** No source verifying "RBI recommends six months" was established. Present months as the user's choice, not an RBI endorsement or universal prescription.
+- **Gamification and social proof:** A financial-health score is not a credit rating; neither can be inferred from challenge participation. Do not manufacture anonymous savers, live activity, community totals or penalties to pressure saving. Saving features must never encourage extra purchases to generate roundups.
+
+## Privacy And Verification
+
+Planning, CSV analysis, recap generation and goal amounts stay local. Optional remembered demo state remains unencrypted browser storage, not secure financial custody. API calls necessarily expose network metadata to infrastructure; Rove uses short-lived socket-IP counters for rate limiting, not location inference or sponsor targeting. Public currency/IFSC caches are server-memory caches only, not offline API support. The service worker precaches the static shell and has no runtime API cache.
+
+The existing optional sponsor placement stays generic and unpaid, with no financial payload, targeting, tracking SDK or fabricated analytics. Neither these tools nor new public data should become a reason to collect phone, identity, statement or location data. The [phone-app boundaries](PHONE_APP.md) and [integration privacy rules](INTEGRATIONS.md#privacy-and-sponsors) still apply.
+
+This pass read the new domain/JSX modules, their app wiring, backend route and PWA configuration; it did not run application tests, a build, browser flows or a security audit. The compounding arithmetic was separately evaluated, and the public-source observations above are research only. Existing README test counts are historical; final current counts belong to the separate implementation verification pass. Remaining checks include rate-date/fetch-age boundary and outage cases, fixed-host/size/deadline validation, no financial network payloads, local PNG contents/downloads, bill empty/overdue states, month/year-crossing weekly windows, emergency input/goal behavior, CSV filtering/disposal and phone layout/manual accessibility. No deployment, physical-device certification or real financial integration is claimed.
