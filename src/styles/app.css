@@ -1261,8 +1261,56 @@ input[type="range"] {
   justify-items: center;
 }
 .badge[data-locked="true"] {
+  background: var(--surface-2);
+}
+.badge[data-locked="true"] .badge-art img {
+  opacity: 0.55;
+}
+.badge-art {
+  position: relative;
+  display: inline-grid;
+}
+.badge-lock {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  background: var(--surface);
+  border-radius: 50%;
+  padding: 2px;
+  box-shadow: var(--shadow);
+  display: grid;
+}
+.badge-lock img {
+  opacity: 1 !important;
+}
+.level-medal {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.12);
+  display: grid;
+  place-items: center;
+}
+.level-road {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-top: 16px;
+}
+.level-step {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 8px 2px;
+  border-radius: 12px;
+}
+.level-step[data-reached="true"] {
+  background: rgb(255 255 255 / 0.12);
+}
+.level-step[data-reached="false"] {
   opacity: 0.45;
-  filter: grayscale(1);
 }
 .badge-emoji {
   font-size: 28px;

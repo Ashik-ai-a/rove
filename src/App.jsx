@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Home as HomeIcon, ScanLine, CreditCard, Sprout, Gift } from "lucide-react";
 import { api, ApiFailure } from "./api.js";
-import { Spinner, useToast } from "./ui.jsx";
+import { Coin, Spinner, useToast } from "./ui.jsx";
 import { Landing } from "./screens/Landing.jsx";
 import { Onboarding } from "./screens/Onboarding.jsx";
 import { Home } from "./screens/Home.jsx";
@@ -109,7 +109,7 @@ export default function App() {
           </div>
           <div className="topbar-actions">
             <button className="coin-pill" onClick={() => setTab("rewards")} aria-label={`${data.rewards.balance} Rove Coins`}>
-              <i className="coin" /> <span className="num">{data.rewards.balance.toLocaleString("en-IN")}</span>
+              <Coin size={20} /> <span className="num">{data.rewards.balance.toLocaleString("en-IN")}</span>
             </button>
             <button className="avatar" onClick={() => open("profile")} aria-label="Profile and settings">
               {initials}

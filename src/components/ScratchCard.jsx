@@ -81,7 +81,7 @@ export function ScratchSheet({ data, id, onClose, refresh }) {
             <Spinner />
           ) : (
             <div className="scratch-prize">
-              <Coin size={40} />
+              <Coin size={64} />
               <b className="num">{prize}</b>
               <span className="muted">Rove Coins</span>
             </div>

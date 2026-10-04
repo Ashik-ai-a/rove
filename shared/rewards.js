@@ -15,12 +15,12 @@ export const COIN_RULES = {
 };
 
 export const LEVELS = [
-  { id: "spark", name: "Spark", min: 0, perk: "Round-ups and Card Shield" },
-  { id: "saver", name: "Saver", min: 500, perk: "Unlocks the Forest theme" },
-  { id: "builder", name: "Builder", min: 1_500, perk: "Unlocks 5x round-up multiplier" },
-  { id: "strategist", name: "Strategist", min: 4_000, perk: "Unlocks the Midnight Gold theme" },
-  { id: "wealth", name: "Wealth Maker", min: 10_000, perk: "Two free streak freezes" },
-  { id: "legend", name: "Legend", min: 25_000, perk: "A Legend badge on your profile" },
+  { id: "spark", emoji: "✨", name: "Spark", min: 0, perk: "Round-ups and Card Shield" },
+  { id: "saver", emoji: "🐷", name: "Saver", min: 500, perk: "Unlocks the Forest theme" },
+  { id: "builder", emoji: "🧱", name: "Builder", min: 1_500, perk: "Unlocks 5x round-up multiplier" },
+  { id: "strategist", emoji: "♟️", name: "Strategist", min: 4_000, perk: "Unlocks the Midnight Gold theme" },
+  { id: "wealth", emoji: "💎", name: "Wealth Maker", min: 10_000, perk: "Two free streak freezes" },
+  { id: "legend", emoji: "👑", name: "Legend", min: 25_000, perk: "A Legend badge on your profile" },
 ];
 
 export function levelFor(xp) {
@@ -56,11 +56,11 @@ export function drawScratch(random01) {
 }
 
 export const STORE = [
-  { id: "freeze", name: "Streak freeze", cost: 200, kind: "consumable", blurb: "Keeps your weekly streak alive through one missed week." },
-  { id: "theme-forest", name: "Forest theme", cost: 300, kind: "theme", blurb: "Deep greens, calm as a savings account should be.", level: "saver" },
-  { id: "theme-sunset", name: "Sunset theme", cost: 300, kind: "theme", blurb: "Warm dusk tones for late-night budgeting." },
-  { id: "theme-gold", name: "Midnight Gold theme", cost: 800, kind: "theme", blurb: "Black and gold. Earned, not bought.", level: "strategist" },
-  { id: "multiplier-5", name: "5x round-up", cost: 0, kind: "unlock", blurb: "Lets you choose a 5x multiplier on round-ups.", level: "builder" },
+  { id: "freeze", emoji: "❄️", name: "Streak freeze", cost: 200, kind: "consumable", blurb: "Keeps your weekly streak alive through one missed week." },
+  { id: "theme-forest", emoji: "🌲", name: "Forest theme", cost: 300, kind: "theme", blurb: "Deep greens, calm as a savings account should be.", level: "saver" },
+  { id: "theme-sunset", emoji: "🌅", name: "Sunset theme", cost: 300, kind: "theme", blurb: "Warm dusk tones for late-night budgeting." },
+  { id: "theme-gold", emoji: "👑", name: "Midnight Gold theme", cost: 800, kind: "theme", blurb: "Black and gold. Earned, not bought.", level: "strategist" },
+  { id: "multiplier-5", emoji: "🚀", name: "5x round-up", cost: 0, kind: "unlock", blurb: "Lets you choose a 5x multiplier on round-ups.", level: "builder" },
 ];
 
 export const BADGES = [
@@ -82,14 +82,14 @@ export const badgeById = (id) => BADGES.find((b) => b.id === id);
 // Weekly challenges are chosen deterministically from the week, so everyone gets the same set
 // and a page reload never reshuffles them.
 export const CHALLENGE_POOL = [
-  { id: "sweeps-2", title: "Move savings twice", metric: "sweeps", goal: 2, coins: 60 },
-  { id: "roundups-10", title: "Round up 10 payments", metric: "roundups", goal: 10, coins: 50 },
-  { id: "sweep-500", title: "Move ₹500 to savings", metric: "sweptAmount", goal: 500_00, coins: 80 },
-  { id: "sweep-1000", title: "Move ₹1,000 to savings", metric: "sweptAmount", goal: 1000_00, coins: 120 },
-  { id: "bills-ontime", title: "Pay every bill due this week on time", metric: "billsOnTime", goal: 1, coins: 50 },
-  { id: "statements", title: "Update every card's latest statement", metric: "statementsFresh", goal: 1, coins: 40 },
-  { id: "card-util", title: "Keep every card under 30% utilization", metric: "cardsHealthy", goal: 1, coins: 50 },
-  { id: "payday", title: "Pay yourself first this month", metric: "paydayPledged", goal: 1, coins: 60 },
+  { id: "sweeps-2", emoji: "🔁", title: "Move savings twice", metric: "sweeps", goal: 2, coins: 60 },
+  { id: "roundups-10", emoji: "🪙", title: "Round up 10 payments", metric: "roundups", goal: 10, coins: 50 },
+  { id: "sweep-500", emoji: "💰", title: "Move ₹500 to savings", metric: "sweptAmount", goal: 500_00, coins: 80 },
+  { id: "sweep-1000", emoji: "💸", title: "Move ₹1,000 to savings", metric: "sweptAmount", goal: 1000_00, coins: 120 },
+  { id: "bills-ontime", emoji: "⏰", title: "Pay every bill due this week on time", metric: "billsOnTime", goal: 1, coins: 50 },
+  { id: "statements", emoji: "🧾", title: "Update every card's latest statement", metric: "statementsFresh", goal: 1, coins: 40 },
+  { id: "card-util", emoji: "💳", title: "Keep every card under 30% utilization", metric: "cardsHealthy", goal: 1, coins: 50 },
+  { id: "payday", emoji: "🗓️", title: "Pay yourself first this month", metric: "paydayPledged", goal: 1, coins: 60 },
 ];
 // Deliberately absent: challenges rewarded for *not* logging something ("no delivery for 3 days").
 // Those pay people to stop telling Rove the truth, which is the opposite of the point.

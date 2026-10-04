@@ -224,7 +224,7 @@ export function Emoji({ e, size = 20, label }) {
 }
 
 export function Coin({ size = 18 }) {
-  return <i className="coin" style={{ width: size, height: size }} aria-hidden="true" />;
+  return <Emoji e="🪙" size={size} />;
 }
 
 export function Empty({ emoji, title, children }) {

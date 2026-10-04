@@ -3,7 +3,7 @@ import { Landmark, CreditCard, Sparkles, ShieldCheck, AlertTriangle } from "luci
 import { CATEGORIES, cappedRoundUp, money, parseRupees, stepFor } from "../../shared/money.js";
 import { isVpa } from "../../shared/upi.js";
 import { post } from "../api.js";
-import { Emoji, Field, Money, Sheet, Switch, useAsync, useBurst, useToast, ErrorNote } from "../ui.jsx";
+import { Coin, Emoji, Field, Money, Sheet, Switch, useAsync, useBurst, useToast, ErrorNote } from "../ui.jsx";
 import { UpiHandoff } from "../components/UpiHandoff.jsx";
 
 const TITLES = { merchant: "Pay", p2p: "Send money", bill: "Pay bill", card_bill: "Pay card bill" };
@@ -322,7 +322,7 @@ function Done({ result, amount, payee, kind, onClose }) {
       ) : null}
       {result.coins > 0 && (
         <p className="tag tag-gold" style={{ justifySelf: "center" }}>
-          <i className="coin" /> +{result.coins} Rove Coins
+          <Coin size={16} /> +{result.coins} Rove Coins
         </p>
       )}
       <button className="btn btn-primary btn-block" onClick={onClose}>Done</button>

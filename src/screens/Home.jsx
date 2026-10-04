@@ -3,7 +3,7 @@ import { CATEGORIES, categoryOf, money } from "../../shared/money.js";
 import { billType } from "../../shared/bills.js";
 import { prettyDate } from "../../shared/dates.js";
 import { scoreBand } from "../../shared/rewards.js";
-import { Bar, Emoji, Money, Ring } from "../ui.jsx";
+import { Bar, Coin, Emoji, Money, Ring } from "../ui.jsx";
 
 export function dueLabel(days) {
   if (days < 0) return `${-days} day${days === -1 ? "" : "s"} overdue`;
@@ -204,7 +204,7 @@ export function Home({ data, open, setTab }) {
             <div key={c.id} className="stack-sm">
               <div className="row-between small">
                 <span className={c.done ? "muted" : ""} style={{ textDecoration: c.done ? "line-through" : undefined }}>{c.title}</span>
-                <span className="tag tag-gold"><i className="coin" style={{ width: 12, height: 12 }} /> {c.coins}</span>
+                <span className="tag tag-gold"><Coin size={14} /> {c.coins}</span>
               </div>
               <Bar value={c.applicable ? c.progress / c.goal : 0} tone={c.done ? "good" : "gold"} label={c.title} />
             </div>

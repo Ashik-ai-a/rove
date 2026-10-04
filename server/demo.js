@@ -125,12 +125,14 @@ export async function seedDemo(db, userId, { now = Date.now, mf } = {}) {
         }
       }
       // Payday pledge on the 1st.
+      // This month's payday saving is left in the pot, so the sample always has something to move.
       if (date.endsWith("-01")) {
         const pl = id(run("INSERT INTO pledges (user_id, reason, amount, date, created_at) VALUES (?, 'payday', ?, ?, ?)", userId, 6_500_00, date, Date.parse(date)));
-        open.push([pl, 6_500_00]);
+        if (monthOf(date) !== monthOf(t)) open.push([pl, 6_500_00]);
       }
+      // Every past Sunday is a saving day, which keeps the weekly streak unbroken up to today.
       const isSunday = weekStart(date) === addDays(date, -6);
-      if (isSunday && open.length && d > 2) {
+      if (isSunday && open.length) {
         const total = open.reduce((s, [, a]) => s + a, 0);
         const goal = d > 20 ? emergency : trip;
         const sw = id(run(
