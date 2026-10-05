@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Home as HomeIcon, ScanLine, CreditCard, Sprout, Gift } from "lucide-react";
+import { Home as HomeIcon, ScanLine, CreditCard, Sprout, Gift } from "./icons.jsx";
 import { api, ApiFailure } from "./api.js";
 import { Coin, Spinner, useToast } from "./ui.jsx";
 import { Landing } from "./screens/Landing.jsx";

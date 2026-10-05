@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Landmark, CreditCard, Sparkles, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Landmark, CreditCard, Sparkles, ShieldCheck, AlertTriangle } from "../icons.jsx";
 import { CATEGORIES, cappedRoundUp, money, parseRupees, stepFor } from "../../shared/money.js";
 import { isVpa } from "../../shared/upi.js";
 import { post } from "../api.js";

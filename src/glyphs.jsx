@@ -1,74 +1,62 @@
 import { useId } from "react";
-import {
-  AlarmClock, Award, Backpack, Banknote, Bike, Blocks, BookOpen, Briefcase, Building2, Cake, CalendarCheck, CalendarDays,
-  Camera, Car, CarFront, CheckCircle2, Circle, Clapperboard, Coffee, Coins, Compass, CreditCard, Crown, Dices, Dog,
-  Droplet, Flame, Flower2, FolderOpen, Gamepad2, Gem, Gift, Globe, GraduationCap, Guitar, Hand, Handshake, Hourglass, House,
-  Inbox, Landmark, Laptop, LifeBuoy, Lightbulb, Lock, Medal, Moon, Mountain, Palette, Palmtree, PartyPopper, PiggyBank, Pill,
-  Plane, Receipt, Repeat, Rocket, Scale, Search, ShieldCheck, ShoppingBag, ShoppingBasket, Smartphone, Snowflake, Sparkles,
-  Sprout, Star, Stethoscope, Sunset, Target, Ticket, TreePine, TrendingDown, TrendingUp, Trophy, Tv, Umbrella, Undo2, Users,
-  UtensilsCrossed, Volleyball, Wallet, Waves, Wifi, XCircle, Zap,
-} from "lucide-react";
+import * as I from "./icons.jsx";
 
-// A restrained palette: every glyph is a fine line icon in one of six brand tones.
-const TONES = {
-  ink: ["var(--text)", "var(--surface-2)"],
-  terracotta: ["var(--accent)", "var(--accent-soft)"],
-  forest: ["var(--good)", "var(--good-soft)"],
-  gold: ["var(--gold)", "var(--gold-soft)"],
-  slate: ["var(--info)", "var(--info-soft)"],
-  plum: ["#7a4a6e", "#f1e6ee"],
-};
+const TONES = I.TONES;
 
 /**
- * Data across Rove (categories, bills, goals, badges) still stores a short emoji code for
- * compatibility; it's only ever *rendered* through this map as a line icon.
+ * Data across Rove (categories, bills, goals, badges) stores a short emoji code for
+ * compatibility; it is only ever *rendered* through this map, as Rove's own icon set.
  */
 const GLYPHS = {
   // spending categories
-  "🍜": [UtensilsCrossed, "terracotta"], "🛒": [ShoppingBasket, "forest"], "🛺": [CarFront, "slate"],
-  "🛍️": [ShoppingBag, "plum"], "💡": [Lightbulb, "gold"], "🏠": [House, "ink"], "💊": [Pill, "forest"],
-  "🎬": [Clapperboard, "plum"], "📚": [BookOpen, "slate"], "🤝": [Handshake, "terracotta"], "💳": [CreditCard, "ink"],
-  "•": [Circle, "ink"],
+  "🍜": [I.Utensils, "terracotta"], "🛒": [I.Basket, "forest"], "🛺": [I.Car, "slate"],
+  "🛍️": [I.Bag, "plum"], "💡": [I.Lightbulb, "gold"], "🏠": [I.Home, "ink"], "💊": [I.Pill, "forest"],
+  "🎬": [I.Clapper, "plum"], "📚": [I.Book, "slate"], "🤝": [I.People, "terracotta"], "💳": [I.CreditCard, "ink"],
+  "•": [I.Coins, "ink"],
   // bills
-  "⚡": [Zap, "gold"], "📱": [Smartphone, "slate"], "📶": [Wifi, "slate"], "🔥": [Flame, "terracotta"],
-  "💧": [Droplet, "slate"], "📺": [Tv, "plum"], "🛡️": [ShieldCheck, "forest"], "🏦": [Landmark, "ink"],
-  "🎒": [Backpack, "slate"], "🏢": [Building2, "ink"], "🧾": [Receipt, "ink"],
+  "⚡": [I.Zap, "gold"], "📱": [I.Smartphone, "slate"], "📶": [I.Wifi, "slate"], "🔥": [I.Flame, "terracotta"],
+  "💧": [I.Droplet, "slate"], "📺": [I.Tv, "plum"], "🛡️": [I.ShieldCheck, "forest"], "🏦": [I.Landmark, "ink"],
+  "🎒": [I.Backpack, "slate"], "🏢": [I.Building, "ink"], "🧾": [I.Receipt, "ink"],
   // goals
-  "🛟": [LifeBuoy, "terracotta"], "🌴": [Palmtree, "forest"], "✈️": [Plane, "slate"], "🏖️": [Umbrella, "slate"],
-  "🏡": [House, "forest"], "🚗": [Car, "ink"], "🛵": [Bike, "ink"], "🏍️": [Bike, "terracotta"], "💻": [Laptop, "ink"],
-  "📷": [Camera, "ink"], "🎓": [GraduationCap, "slate"], "💍": [Gem, "plum"], "👶": [Hand, "terracotta"], "🎁": [Gift, "terracotta"],
-  "🎂": [Cake, "plum"], "🪔": [Flame, "gold"], "💎": [Gem, "slate"], "👑": [Crown, "gold"], "🪙": [Coins, "gold"],
-  "💰": [Wallet, "forest"], "🌍": [Globe, "slate"], "🐶": [Dog, "terracotta"], "🎸": [Guitar, "plum"], "🎮": [Gamepad2, "plum"],
-  "⚽": [Volleyball, "forest"], "🧘": [Flower2, "plum"], "🩺": [Stethoscope, "forest"], "💼": [Briefcase, "ink"],
-  "🎯": [Target, "terracotta"], "⭐": [Star, "gold"],
+  "🛟": [I.LifeBuoy, "terracotta"], "🌴": [I.Palm, "forest"], "✈️": [I.Plane, "slate"], "🏖️": [I.Umbrella, "slate"],
+  "🏡": [I.Home, "forest"], "🚗": [I.Car, "ink"], "🛵": [I.Bike, "ink"], "🏍️": [I.Bike, "terracotta"], "💻": [I.Laptop, "ink"],
+  "📷": [I.Camera, "ink"], "🎓": [I.Grad, "slate"], "💍": [I.Gem, "plum"], "👶": [I.Hand, "terracotta"], "🎁": [I.Gift, "terracotta"],
+  "🎂": [I.Cake, "plum"], "🪔": [I.Sparkles, "gold"], "💎": [I.Gem, "slate"], "👑": [I.Crown, "gold"], "🪙": [I.Coins, "gold"],
+  "💰": [I.Wallet, "forest"], "🌍": [I.Globe, "slate"], "🐶": [I.Paw, "terracotta"], "🎸": [I.Music, "plum"], "🎮": [I.Gamepad, "plum"],
+  "⚽": [I.Ball, "forest"], "🧘": [I.Lotus, "plum"], "🩺": [I.Stethoscope, "forest"], "💼": [I.Briefcase, "ink"],
+  "🎯": [I.Target, "terracotta"], "⭐": [I.Star, "gold"],
   // product & rewards
-  "🎉": [PartyPopper, "gold"], "🎊": [PartyPopper, "gold"], "✅": [CheckCircle2, "forest"], "⏳": [Hourglass, "gold"],
-  "🙅": [XCircle, "ink"], "📅": [CalendarDays, "slate"], "🗓️": [CalendarCheck, "slate"], "🏆": [Trophy, "gold"],
-  "📉": [TrendingDown, "forest"], "📈": [TrendingUp, "forest"], "🌱": [Sprout, "forest"], "🫗": [Coins, "terracotta"],
-  "👋": [Hand, "terracotta"], "❄️": [Snowflake, "slate"], "🎟️": [Ticket, "gold"], "🎨": [Palette, "plum"],
-  "🔍": [Search, "ink"], "✨": [Sparkles, "gold"], "🗂️": [FolderOpen, "ink"], "📥": [Inbox, "forest"],
-  "🥉": [Medal, "gold"], "🥈": [Medal, "slate"], "🥇": [Medal, "gold"], "🏅": [Award, "gold"], "⏰": [AlarmClock, "terracotta"],
-  "🏔️": [Mountain, "slate"], "↩️": [Undo2, "forest"], "🔒": [Lock, "ink"], "🌊": [Waves, "slate"], "🌲": [TreePine, "forest"],
-  "🌅": [Sunset, "terracotta"], "⚖️": [Scale, "ink"], "🐷": [PiggyBank, "terracotta"], "🧱": [Blocks, "slate"],
-  "♟️": [Compass, "ink"], "💸": [Banknote, "forest"], "🎲": [Dices, "ink"], "🚀": [Rocket, "terracotta"], "🔁": [Repeat, "slate"],
-  "☕": [Coffee, "terracotta"], "🌙": [Moon, "slate"], "🧭": [Compass, "ink"], "🕌": [Landmark, "ink"], "🛕": [Landmark, "ink"],
+  "🎉": [I.PartyPopper, "gold"], "🎊": [I.PartyPopper, "gold"], "✅": [I.CheckCircle2, "forest"], "⏳": [I.Hourglass, "gold"],
+  "🙅": [I.XCircle, "ink"], "📅": [I.Calendar, "slate"], "🗓️": [I.CalendarCheck, "slate"], "🏆": [I.Trophy, "gold"],
+  "📉": [I.TrendingDown, "forest"], "📈": [I.TrendingUp, "forest"], "🌱": [I.Sprout, "forest"], "🫗": [I.Coins, "terracotta"],
+  "👋": [I.Hand, "terracotta"], "❄️": [I.Snowflake, "slate"], "🎟️": [I.Ticket, "gold"], "🎨": [I.Palette, "plum"],
+  "🔍": [I.Search, "ink"], "✨": [I.Sparkles, "gold"], "🗂️": [I.FolderOpen, "ink"], "📥": [I.Inbox, "forest"],
+  "🥉": [I.Medal, "gold"], "🥈": [I.Medal, "slate"], "🥇": [I.Medal, "gold"], "🏅": [I.Award, "gold"], "⏰": [I.Alarm, "terracotta"],
+  "🏔️": [I.Mountain, "slate"], "↩️": [I.Undo, "forest"], "🔒": [I.Lock, "ink"], "🌊": [I.Waves, "slate"], "🌲": [I.Tree, "forest"],
+  "🌅": [I.Sunset, "terracotta"], "⚖️": [I.Scale, "ink"], "🐷": [I.PiggyBank, "terracotta"], "🧱": [I.Blocks, "slate"],
+  "♟️": [I.Compass, "ink"], "💸": [I.Banknote, "forest"], "🎲": [I.Dice, "ink"], "🚀": [I.Rocket, "terracotta"], "🔁": [I.Repeat, "slate"],
+  "☕": [I.Coins, "terracotta"], "🌙": [I.Sunset, "slate"], "🧭": [I.Compass, "ink"], "🕌": [I.Landmark, "ink"], "🛕": [I.Landmark, "ink"],
 };
 
-const lookup = (e) => GLYPHS[e] ?? GLYPHS[`${e}️`] ?? GLYPHS[String(e ?? "").replace(/️/g, "")] ?? [Sparkles, "ink"];
+const lookup = (e) => GLYPHS[e] ?? GLYPHS[`${e}️`] ?? GLYPHS[String(e ?? "").replace(/️/g, "")] ?? [I.Sparkles, "ink"];
+
+/** The brand colour for an icon code, for bars and accents that should match it. */
+export const toneColor = (e) => TONES[lookup(e)[1]][0];
 
 /** A line icon in its brand tone. `tile` adds a soft tinted square behind it. */
 export function Glyph({ e, size = 20, tile = false, label }) {
   const [Icon, tone] = lookup(e);
   const [fg, bg] = TONES[tone];
-  const icon = <Icon size={tile ? Math.round(size * 0.52) : size} strokeWidth={1.75} color={fg} aria-hidden={label ? undefined : "true"} aria-label={label} />;
+  const flame = Icon === I.Flame;
+  const px = tile ? Math.round(size * 0.56) : size;
+  const icon = <Icon size={px} color={fg} strokeWidth={1.7} aria-label={label} />;
   if (!tile) return <span className="glyph">{icon}</span>;
   return (
-    <span className="glyph glyph-tile" style={{ width: size, height: size, background: bg, borderRadius: Math.round(size * 0.3) }}>
+    <span className="glyph glyph-tile" style={{ width: size, height: size, background: flame ? "var(--accent-soft)" : bg, borderRadius: Math.round(size * 0.32) }}>
       {icon}
     </span>
   );
 }
-
 const METALS = {
   bronze: ["#e3b38a", "#b4763f", "#7c4a22", "#fbf3ec"],
   silver: ["#f1f3f6", "#b9bfc8", "#7d838d", "#fbfbfc"],
@@ -103,7 +91,7 @@ export function Medallion({ e, size = 64, metal = "gold", locked = false }) {
         <path d="M14 22a21 21 0 0 1 14-10" fill="none" stroke="#fff" strokeOpacity={locked ? 0.3 : 0.55} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
       <span className="medallion-icon">
-        <Icon size={Math.round(size * 0.38)} strokeWidth={1.6} color={iconColor} />
+        <Icon size={Math.round(size * 0.4)} strokeWidth={1.6} color={iconColor} />
       </span>
     </span>
   );

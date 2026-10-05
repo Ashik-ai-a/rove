@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, SlidersHorizontal, Gauge, CalendarPlus, FileUp, Download, KeyRound, LogOut, Trash2, Info, LifeBuoy } from "lucide-react";
+import { ChevronRight, SlidersHorizontal, Gauge, CalendarPlus, FileUp, Download, KeyRound, LogOut, Trash2, Info, LifeBuoy } from "../icons.jsx";
 import { PERSONAS, money, paiseToRupeeString, parseRupees } from "../../shared/money.js";
 import { scoreBand } from "../../shared/rewards.js";
 import { parseStatement } from "../../shared/statement.js";

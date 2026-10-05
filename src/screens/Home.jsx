@@ -1,9 +1,10 @@
-import { ScanLine, AtSign, Receipt, CreditCard, PlusCircle, ArrowRight, AlertTriangle, Clock, CalendarClock, Flame, ChevronRight } from "lucide-react";
+import { ScanLine, AtSign, Receipt, CreditCard, PlusCircle, ArrowRight, AlertTriangle, Clock, CalendarClock, Flame, ChevronRight } from "../icons.jsx";
 import { CATEGORIES, categoryOf, money } from "../../shared/money.js";
 import { billType } from "../../shared/bills.js";
 import { prettyDate } from "../../shared/dates.js";
 import { scoreBand } from "../../shared/rewards.js";
 import { Bar, Coin, Emoji, Money, Ring } from "../ui.jsx";
+import { toneColor } from "../glyphs.jsx";
 
 export function dueLabel(days) {
   if (days < 0) return `${-days} day${days === -1 ? "" : "s"} overdue`;
@@ -248,7 +249,7 @@ export function Home({ data, open, setTab }) {
                     <span><Emoji e={c.emoji} size={16} /> {c.label}</span>
                     <b className="num">{money(v)}</b>
                   </div>
-                  <Bar value={v / maxCat} label={c.label} />
+                  <Bar value={v / maxCat} label={c.label} color={toneColor(c.emoji)} />
                 </div>
               );
             })}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Info } from "../icons.jsx";
 import { money } from "../../shared/money.js";
 import { buildUpiLink } from "../../shared/upi.js";
 import { post } from "../api.js";

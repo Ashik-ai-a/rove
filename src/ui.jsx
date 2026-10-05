@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import { X, AlertCircle, CheckCircle2 } from "lucide-react";
+import { X, AlertCircle, CheckCircle2 } from "./icons.jsx";
 import { money } from "../shared/money.js";
 import { Glyph, Medallion, RoveCoin } from "./glyphs.jsx";
+import { Flame } from "./icons.jsx";
 
 // ---------- toasts ----------
 const ToastCtx = createContext(() => {});
@@ -163,11 +164,11 @@ export function Money({ value, exact, className = "" }) {
   return <span className={`num ${className}`}>{money(value ?? 0, exact)}</span>;
 }
 
-export function Bar({ value, tone = "", label }) {
+export function Bar({ value, tone = "", label, color }) {
   const pct = Math.max(0, Math.min(1, value || 0)) * 100;
   return (
     <div className={`bar ${tone ? `bar-${tone}` : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={label}>
-      <i style={{ width: `${pct}%` }} />
+      <i style={{ width: `${pct}%`, ...(color ? { background: color } : null) }} />
     </div>
   );
 }
@@ -203,6 +204,8 @@ export function Ring({ value, size = 64, stroke = 7, color = "var(--accent)", tr
  * struck-metal medallion. Data keeps short emoji codes; they are never rendered as emoji.
  */
 export function Emoji({ e, size = 20, label, metal, locked, tile }) {
+  // The flame is Rove's hero mark: it stands alone at any size instead of sitting in a medal.
+  if (e === "🔥") return <Flame size={size} />;
   if (size >= 40) return <Medallion e={e} size={size} metal={metal ?? "gold"} locked={locked} />;
   return <Glyph e={e} size={size} label={label} tile={tile} />;
 }

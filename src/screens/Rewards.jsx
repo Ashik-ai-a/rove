@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Lock } from "../icons.jsx";
 import { BADGES, COIN_RULES, LEVELS, SCRATCH_TABLE, STORE } from "../../shared/rewards.js";
 import { patch, post } from "../api.js";
 import { Bar, Coin, Emoji, useAsync, useToast } from "../ui.jsx";
@@ -94,7 +94,7 @@ export function Rewards({ data, refresh, open }) {
       <section className="card stack">
         <div className="row-between">
           <div className="row">
-            <Emoji e="🔥" size={48} metal="bronze" />
+            <Emoji e="🔥" size={52} />
             <div>
               <h2 className="h2 num">{streak.weeks}-week streak</h2>
               <p className="faint">{streak.activeThisWeek ? "Saved this week ✓" : "Move savings this week to keep it alive"}</p>

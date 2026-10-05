@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, ArrowLeft, Trash2 } from "lucide-react";
+import { Search, ArrowLeft, Trash2 } from "../icons.jsx";
 import { money, parseRupees } from "../../shared/money.js";
 import { prettyDate } from "../../shared/dates.js";
 import { api, del, post } from "../api.js";

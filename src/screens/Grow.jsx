@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, TrendingUp, TrendingDown, Search, Star } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Search, Star } from "../icons.jsx";
 import { money, moneyCompact } from "../../shared/money.js";
 import { prettyDate } from "../../shared/dates.js";
 import { FUND_CATEGORIES, futureValue, realValue } from "../../shared/returns.js";

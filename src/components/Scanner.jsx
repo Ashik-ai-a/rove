@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, ImageUp } from "lucide-react";
+import { Camera, ImageUp } from "../icons.jsx";
 import { parseUpiQr } from "../../shared/upi.js";
 
 const MAX_SIDE = 1280;

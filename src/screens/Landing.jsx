@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, Lock, Sparkles, ArrowRight } from "lucide-react";
+import { ShieldCheck, Lock, Sparkles, ArrowRight } from "../icons.jsx";
 import { post } from "../api.js";
 import { Emoji, Field, Seg, useAsync, ErrorNote } from "../ui.jsx";
 

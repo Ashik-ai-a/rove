@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star, Archive, ArrowRightLeft } from "lucide-react";
+import { Star, Archive, ArrowRightLeft } from "../icons.jsx";
 import { BILL_TYPES, billType } from "../../shared/bills.js";
 import { money, paiseToRupeeString, parseRupees } from "../../shared/money.js";
 import { lastMonthly, prettyDate } from "../../shared/dates.js";

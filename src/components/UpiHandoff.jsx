@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Copy, ExternalLink, Smartphone, CheckCircle2, XCircle, AlertTriangle, Clock } from "lucide-react";
+import { Copy, ExternalLink, Smartphone, CheckCircle2, XCircle, AlertTriangle, Clock } from "../icons.jsx";
 import { device } from "../api.js";
 import { UPI_APPS, appLink } from "../../shared/upi.js";
 import { Money, useToast } from "../ui.jsx";

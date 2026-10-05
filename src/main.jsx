@@ -7,12 +7,12 @@ import "./styles/app.css";
 import App from "./App.jsx";
 import { BurstProvider, ToastProvider } from "./ui.jsx";
 
+const IconSheet = import.meta.env.DEV && location.hash === "#icons" ? (await import("./IconSheet.jsx")).default : null;
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ToastProvider>
-      <BurstProvider>
-        <App />
-      </BurstProvider>
+      <BurstProvider>{IconSheet ? <IconSheet /> : <App />}</BurstProvider>
     </ToastProvider>
   </React.StrictMode>,
 );

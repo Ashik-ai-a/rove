@@ -1,4 +1,4 @@
-import { ScanLine, AtSign, Plus, FileUp, PenLine, LifeBuoy, ChevronRight } from "lucide-react";
+import { ScanLine, AtSign, Plus, FileUp, PenLine, LifeBuoy, ChevronRight } from "../icons.jsx";
 import { money } from "../../shared/money.js";
 import { billType } from "../../shared/bills.js";
 import { prettyDate } from "../../shared/dates.js";

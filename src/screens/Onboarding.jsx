@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Landmark, Smartphone, PiggyBank, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Landmark, Smartphone, PiggyBank, Trophy } from "../icons.jsx";
 import { PERSONAS, money, parseRupees, roundUp, stepFor } from "../../shared/money.js";
 import { isVpa } from "../../shared/upi.js";
 import { post } from "../api.js";

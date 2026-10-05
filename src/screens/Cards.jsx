@@ -1,4 +1,4 @@
-import { Plus, ShieldCheck, FileText, Pencil, AlertTriangle } from "lucide-react";
+import { Plus, ShieldCheck, FileText, Pencil, AlertTriangle } from "../icons.jsx";
 import { money } from "../../shared/money.js";
 import { addDays, nextMonthly, prettyDate } from "../../shared/dates.js";
 import { utilizationBand } from "../../shared/cards.js";

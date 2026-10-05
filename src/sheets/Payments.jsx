@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, XCircle, AlertTriangle, Clock, Copy } from "lucide-react";
+import { CheckCircle2, XCircle, AlertTriangle, Clock, Copy } from "../icons.jsx";
 import { CATEGORIES, money } from "../../shared/money.js";
 import { prettyDate } from "../../shared/dates.js";
 import { ESCALATION, COMPENSATION_PER_DAY } from "../../shared/disputes.js";
