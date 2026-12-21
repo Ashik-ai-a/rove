@@ -12,7 +12,7 @@
     "start": "node server/index.js",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test tests/money.test.js tests/api.test.js",
+    "test": "node --test tests/money.test.js tests/api.test.js tests/security.test.js",
     "icons": "pwa-assets-generator",
     "dev:phone": "node scripts/dev.js --host 0.0.0.0",
     "test:e2e": "playwright test"

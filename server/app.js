@@ -314,7 +314,8 @@ export function createApp({
     }
 
     res.setHeader("Cache-Control", "no-store");
-    const ip = (trustProxy && String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim()) || req.socket.remoteAddress || "?";
+    // The proxy adds the real address last; anything before it can be faked by the caller.
+    const ip = (trustProxy && String(req.headers["x-forwarded-for"] ?? "").split(",").at(-1).trim()) || req.socket.remoteAddress || "?";
     const wait = apiLimit(ip);
     if (wait) return send(res, 429, { error: "Too many requests. Slow down a little." }, { "Retry-After": String(wait) });
 

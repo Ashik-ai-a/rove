@@ -40,6 +40,29 @@ export function createAuth(db, { now = Date.now } = {}) {
     return token;
   }
 
+  /**
+   * Counts a PIN attempt before the slow hash runs, so guesses sent at the same
+   * time can't all slip past the limit. A correct PIN clears the count again.
+   */
+  function takeAttempt(user) {
+    if (user.locked_until > now()) return { locked: true };
+    const fails = user.failed_attempts + 1;
+    const lock = fails >= MAX_FAILS;
+    run(
+      "UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?",
+      lock ? 0 : fails, lock ? now() + LOCK_MS : 0, user.id,
+    );
+    return { locked: false, left: MAX_FAILS - fails };
+  }
+
+  function lockedError(user) {
+    const until = get("SELECT locked_until FROM users WHERE id = ?", user.id)?.locked_until ?? 0;
+    const mins = Math.max(1, Math.ceil((until - now()) / 60_000));
+    return new ApiError(429, `Too many wrong PINs. Try again in ${mins} minute${mins === 1 ? "" : "s"}.`);
+  }
+
+  const clearAttempts = (id) => run("UPDATE users SET failed_attempts = 0, locked_until = 0 WHERE id = ?", id);
+
   async function register({ phone, name, pin }) {
     phone = String(phone ?? "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (!PHONE_RE.test(phone)) throw new ApiError(400, "Enter a 10-digit Indian mobile number", "phone");
@@ -65,33 +88,28 @@ export function createAuth(db, { now = Date.now } = {}) {
     pin = String(pin ?? "");
     const user = PHONE_RE.test(phone) ? get("SELECT * FROM users WHERE phone = ? AND demo = 0", phone) : null;
     // Hash even for unknown numbers so timing doesn't reveal who has an account.
+    const attempt = user ? takeAttempt(user) : null;
     const salt = user?.pin_salt ?? "0".repeat(32);
     const hash = await hashPin(/^\d{6}$/.test(pin) ? pin : "000000", salt);
     if (!user) throw new ApiError(401, "Wrong number or PIN");
-    if (user.locked_until > now()) {
-      const mins = Math.ceil((user.locked_until - now()) / 60_000);
-      throw new ApiError(429, `Too many wrong PINs. Try again in ${mins} minute${mins === 1 ? "" : "s"}.`);
-    }
+    if (attempt.locked) throw lockedError(user);
     const ok = timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(user.pin_hash, "hex"));
     if (!ok) {
-      const fails = user.failed_attempts + 1;
-      run(
-        "UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?",
-        fails >= MAX_FAILS ? 0 : fails, fails >= MAX_FAILS ? now() + LOCK_MS : 0, user.id,
-      );
-      const left = MAX_FAILS - fails;
+      const { left } = attempt;
       throw new ApiError(401, left > 0 ? `Wrong number or PIN. ${left} attempt${left === 1 ? "" : "s"} left.` : "Too many wrong PINs. Locked for 15 minutes.");
     }
-    run("UPDATE users SET failed_attempts = 0, locked_until = 0 WHERE id = ?", user.id);
+    clearAttempts(user.id);
     return { userId: user.id, token: newSession(user.id) };
   }
 
   async function changePin(userId, { currentPin, newPin }) {
     const user = get("SELECT * FROM users WHERE id = ?", userId);
+    if (takeAttempt(user).locked) throw lockedError(user);
     const hash = await hashPin(String(currentPin ?? ""), user.pin_salt);
     if (!timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(user.pin_hash, "hex"))) {
       throw new ApiError(401, "Your current PIN is wrong", "currentPin");
     }
+    clearAttempts(userId);
     const weak = weakPin(String(newPin ?? ""));
     if (weak) throw new ApiError(400, weak, "newPin");
     const salt = randomBytes(16).toString("hex");
